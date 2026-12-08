@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>HUMANITY, 2026 — Demo video</title>
+    <meta name="description" content="A recorded walkthrough of the HUMANITY, 2026 interactive documentary edition." />
+    <style>
+      :root {
+        --ink: #0b1118; --panel: #141e28; --paper: #f5efe4; --muted: #b5c2ce;
+        --blue: #a1d1e8; --amber: #eac791; --hair: #354450;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0; background: var(--ink); color: var(--paper);
+        font-family: 'Trebuchet MS', 'Segoe UI', sans-serif; line-height: 1.6;
+      }
+      main { max-width: 52rem; margin: 0 auto; padding: 2.5rem 1.4rem; }
+      h1 { font-family: Georgia, 'Times New Roman', serif; }
+      .eyebrow {
+        font-family: 'Courier New', monospace; font-size: 0.72rem;
+        letter-spacing: 0.22em; text-transform: uppercase; color: var(--amber);
+      }
+      video {
+        width: 100%; height: auto; border: 1px solid var(--hair);
+        border-radius: 4px; background: #000; margin: 1.2rem 0;
+      }
+      a { color: var(--blue); }
+      .transcript {
+        margin-top: 2rem; padding: 1.2rem 1.4rem; border: 1px solid var(--hair);
+        border-radius: 4px; background: var(--panel); font-size: 0.95rem;
+      }
+      .transcript h2 { font-family: Georgia, 'Times New Roman', serif; font-size: 1.2rem; }
+      .transcript li { margin: 0.35rem 0; color: var(--muted); }
+      .transcript span { color: var(--amber); font-family: 'Courier New', monospace; font-size: 0.8rem; }
+      .back { display: inline-block; margin-top: 1.6rem; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <p class="eyebrow">HUMANITY, 2026 · Edition 01</p>
+      <h1>Demo walkthrough</h1>
+      <p>
+        A recorded pass through the interactive documentary: the opening, two chapters with their evidence, the
+        atlas, composing a letter to 2126, exporting the capsule card, and reproducing the letter from its share
+        link. Recorded on a local build of the same edition; sound is muted by design.
+      </p>
+      <video src="demo.mp4" poster="project-screenshot.jpg" controls preload="metadata" playsinline>
+        <track kind="captions" srclang="en" label="English" src="demo.vtt" />
+      </video>
+      <section class="transcript" aria-label="Transcript">
+        <h2>Transcript</h2>
+        <ol>
+          <li><span>0:00</span> A year of discovery, resilience and shared life. Edition through 6 December 2026.</li>
+          <li><span>0:09</span> NASA's Earthset. Inspect the crewed flyby and distance record.</li>
+          <li><span>0:23</span> An investigational home speech interface, studied with one participant.</li>
+          <li><span>0:34</span> Read the evidence: formal certification is separate from human understanding.</li>
+          <li><span>0:45</span> The Year: 24 dated moments. Carry three forward.</li>
+          <li><span>0:57</span> Choose an optional hope. The letter is composed locally, not by a live model.</li>
+          <li><span>1:09</span> Download the actual 1200 × 630 capsule card.</li>
+          <li><span>1:15</span> Open the versioned link to reproduce the same letter.</li>
+          <li><span>1:22</span> Full text in Read mode. Production: Devin Fusion. No runtime model.</li>
+        </ol>
+        <p>Captions are also burned into the picture and provided as a WebVTT track.</p>
+      </section>
+      <a class="back" href="./">← Open the documentary itself</a>
+    </main>
+  </body>
+</html>
