@@ -14,14 +14,21 @@ Devin Fusion (GPT-6.2 Sol XHigh Thinking + SWE-2.1 Medium, as identified by the 
 
 ## Links
 
-- Repository (public, verified): https://github.com/Smkzz/humanity-2026
-- Live deployment and demo-video links: to be certified in the final release record after deployment — no placeholder URLs are asserted here. Pages is configured for `https://smkzz.github.io/humanity-2026/` but was not yet deployed at the time of this writing.
+- Repository: https://github.com/Smkzz/humanity-2026
+- Live project: https://smkzz.github.io/humanity-2026/
+- Demo video (direct MP4): https://smkzz.github.io/humanity-2026/demo.mp4
+- Demo player and transcript: https://smkzz.github.io/humanity-2026/demo.html
+- Optional screenshot: https://smkzz.github.io/humanity-2026/project-screenshot.jpg
+
+## Remaining owner action
+
+Sign in as `@smkzz` at [Hackyard Yard #8](https://hackyard.tech/yards/yard-8) and submit this entry by **11 December 2026 at 20:00 Helsinki (18:00 UTC)**. Use the writeup, model declaration, public repo and direct MP4 above; the Yard already displays other entries using direct MP4 links. If the form requests a screenshot upload, use [`public/project-screenshot.jpg`](public/project-screenshot.jpg). The session could not post an entry because its Hackyard browser was signed out. No submission receipt exists.
 
 ## Competition rules log (as confirmed)
 
-- Kickoff: 7 Dec 18:00 UTC.
+- Kickoff: 7 Dec 18:00 UTC (= 20:00 Helsinki).
 - Ship deadline: 11 Dec 18:00 UTC (= 20:00 Helsinki).
 - Judging close: 13 Dec 22:00 UTC (= 14 Dec 00:00 Helsinki).
 - The public entrant row for `@smkzz` was explicitly checked in.
 - Browser available for checks is signed out (no account-dependent state).
-- Only the full top-three entrant ranking counts for Champion; partial rankings do not.
+- For Champion eligibility, Sami must personally rank a full top three during judging. No votes were cast during this build.

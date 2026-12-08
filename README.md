@@ -1,6 +1,8 @@
 # HUMANITY, 2026 — What became possible
 
-An interactive documentary edition: selected moments of discovery, resilience and shared life from 1 January–6 December 2026, each carried by dated, checkable sources. Follow six narrated chapters, browse an atlas of 24 dated moments, and carry three moments forward as a letter to 2126 — exportable as text, a PNG card, or a reproducible versioned link.
+An interactive documentary edition: selected moments of discovery, resilience and shared life from 1 January–6 December 2026, each carried by dated, checkable sources. Follow six chapters, browse an atlas of 24 dated moments, and carry three moments forward as a letter to 2126 — exportable as text, a PNG card, or a reproducible versioned link.
+
+[Open the documentary](https://smkzz.github.io/humanity-2026/) · [Watch the 91-second walkthrough](https://smkzz.github.io/humanity-2026/demo.html)
 
 ## Setup
 
@@ -14,7 +16,7 @@ npm run preview    # serve dist/ locally
 npm run test:e2e   # Playwright suite in installed system Edge (channel msedge)
 ```
 
-The e2e tests use the system Edge browser (no browser download). By default they run against `http://127.0.0.1:4173` (starting a local `vite preview` automatically); set `HUMANITY_BASE_URL` to test another deployment.
+The e2e tests use the system Edge browser (no browser download). By default they run against `http://127.0.0.1:4173` (starting a local `vite preview` automatically). `HUMANITY_BASE_URL` can point at another root-mounted build; the suite separately checks static subpath hosting.
 
 ## Architecture notes
 
@@ -32,6 +34,7 @@ The edition `2026-12-06-v1` is immutable: source URLs and the factual letter tex
 - [EVIDENCE.md](EVIDENCE.md) — editorial evidence and source-verification notes
 - [CREDITS.md](CREDITS.md) — media, license and production credits
 - [SUBMISSION.md](SUBMISSION.md) — submission writeup, model declaration and rules log
+- [RELEASE.md](RELEASE.md) — release evidence, artifact links and known testing gaps
 - Repository: https://github.com/Smkzz/humanity-2026
 
 ## Deployment
