@@ -2,7 +2,7 @@
 
 **What would you carry into the next century?** Follow six documentary chapters or explore 24 sourced moments from 1 January to 6 December 2026. Choose three, add an optional line of your own, and keep a portrait card and letter to an imagined reader in 2126. The project does not archive or deliver letters.
 
-[Open the documentary](https://smkzz.github.io/humanity-2026/) · [Bring your own year](https://smkzz.github.io/humanity-2026/#/bring) · [Watch the demo](https://smkzz.github.io/humanity-2026/demo.html)
+[Open the documentary](https://smkzz.github.io/humanity-2026/) · [Watch the competition trailer](https://smkzz.github.io/humanity-2026/trailer.html) · [Bring your own year](https://smkzz.github.io/humanity-2026/#/bring) · [Original walkthrough](https://smkzz.github.io/humanity-2026/demo.html)
 
 ## Bring your own year
 
@@ -53,6 +53,7 @@ The coverage cutoff does not change. Current evidence and narration correct the 
 - [SUBMISSION.md](SUBMISSION.md) — submission writeup, model declaration and rules log
 - [RELEASE.md](RELEASE.md) — release evidence, artifact links and known testing gaps
 - [SPRINT.md](SPRINT.md) — development-window evidence and baseline comparison
+- [FINAL.md](FINAL.md) — final trailer comparison, first-visit review and version fixtures
 - Repository: https://github.com/Smkzz/humanity-2026
 
 ## Deployment

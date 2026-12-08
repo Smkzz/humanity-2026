@@ -148,11 +148,12 @@ export default function App() {
   const firstLoadRef = useRef(true);
   const lastRouteKeyRef = useRef('');
   const carriedRef = useRef(carried);
+  const evidenceDismissPending = useRef(false);
 
   const { route, evidenceId } = useMemo(() => parseHash(hash), [hash]);
 
   useEffect(() => {
-    const sync = () => setHash(window.location.hash);
+    const sync = () => { evidenceDismissPending.current = false; setHash(window.location.hash); };
     window.addEventListener('hashchange', sync);
     window.addEventListener('popstate', sync);
     return () => {
@@ -181,37 +182,33 @@ export default function App() {
     }
   }, [routeKey]);
 
-  // Evidence dialog lifecycle on one persistent dialog node
+  // The hash owns the dialog. Closing it to follow history must not navigate again.
   useEffect(() => {
     const dialog = dialogRef.current;
     if (!dialog) return;
-    if (evidenceId && !dialog.open) {
-      dialog.showModal();
+    if (evidenceId) {
+      if (!dialog.open) dialog.showModal();
       quietSound(true);
-    } else if (!evidenceId && dialog.open) {
+    } else if (dialog.open) {
       dialog.close();
+      quietSound(false);
+      cancelCue();
+      const opener = openerRef.current;
+      if (opener?.isConnected) opener.focus();
+      else mainRef.current?.focus();
     }
   }, [evidenceId]);
 
-  const handleDialogClosed = useCallback(() => {
-    quietSound(false);
-    cancelCue();
+  const dismissEvidence = useCallback(() => {
     const current = window.location.hash;
-    if (parseHash(current).evidenceId) {
-      const state = history.state as { humanityEvidence?: boolean } | null;
-      if (state?.humanityEvidence) {
-        history.back();
-      } else {
-        history.replaceState(null, '', stripEvidence(current) || '#/');
-        setHash(window.location.hash);
-      }
-    }
-    const opener = openerRef.current;
-    openerRef.current = null;
-    if (opener && opener.isConnected) {
-      opener.focus();
+    if (!parseHash(current).evidenceId || evidenceDismissPending.current) return;
+    const state = history.state as { humanityEvidence?: boolean } | null;
+    if (state?.humanityEvidence) {
+      evidenceDismissPending.current = true;
+      history.back();
     } else {
-      mainRef.current?.focus();
+      history.replaceState(null, '', stripEvidence(current) || '#/');
+      setHash(window.location.hash);
     }
   }, []);
 
@@ -423,7 +420,7 @@ export default function App() {
         <SwapDialog incoming={swapCandidate} carried={carried} onChoose={chooseSwap} onDismiss={dismissSwap} />
       )}
 
-      <EvidenceDialog momentId={evidenceId ?? ''} dialogRef={dialogRef} onClose={handleDialogClosed} />
+      <EvidenceDialog momentId={evidenceId ?? ''} dialogRef={dialogRef} onDismiss={dismissEvidence} />
     </div>
   );
 }
@@ -438,8 +435,8 @@ function OpeningPage() {
             <p className="eyebrow">HUMANITY, 2026 / A LETTER TO THE FUTURE</p>
             <h1 className="hero-title">What would you carry into the next century?</h1>
             <p className="hero-sub">
-              Explore six stories from 2026. Choose three moments worth remembering. Leave a line for whoever
-              finds them in 2126.
+              Explore six stories from 2026. Choose three moments, leave a line if you like, and keep your
+              letter to 2126.
             </p>
             <p className="hero-scope">1 January–6 December 2026</p>
             <div className="hero-cta">
@@ -583,7 +580,7 @@ function JourneyPage({
   );
 
   const inspect = scene.steps.length > 0 && step && (
-    <section className="scale-inspect" aria-label="Step through this chapter">
+    <section className="scale-inspect" aria-label="Chapter details">
       {scene.id === 'what-we-protect' && (
         <ol className="whale-milestones" aria-label="Conservation milestones">
           {['2026', '1975 / 1979', '1985 / 86'].map((label, i) => (
@@ -606,13 +603,13 @@ function JourneyPage({
       )}
       <div className="scale-controls">
         <button type="button" onClick={() => moveStep(-1)} disabled={stepIndex === 0}>
-          ← Previous
+          ← Previous detail
         </button>
         <span>
-          {stepIndex + 1} / {scene.steps.length}
+          Detail {stepIndex + 1} of {scene.steps.length}
         </span>
         <button type="button" onClick={() => moveStep(1)} disabled={stepIndex >= scene.steps.length - 1}>
-          Next →
+          Next detail →
         </button>
       </div>
       <div aria-live="polite">
@@ -646,7 +643,7 @@ function JourneyPage({
   const arrangement = (() => {
     switch (scene.id) {
       case 'home':
-        return [figure, story, inspect, leadSection];
+        return [figure, story, leadSection, inspect];
       case 'conversation':
         return [story, leadSection, plate];
       case 'what-reaches-people':
@@ -702,6 +699,13 @@ function JourneyPage({
               ))}
             </div>
           </details>
+        )}
+
+        {carried.length === 3 && (
+          <p className="chapter-letter-ready">
+            <a className="btn primary" href="#/capsule">Write my letter</a>
+            <span>Or keep exploring. You can still swap a moment.</span>
+          </p>
         )}
 
         <nav className="chapter-nav" aria-label="Chapter navigation">

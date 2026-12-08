@@ -29,9 +29,10 @@
 ## Everything else
 
 - **Schematics are illustrative**: the signal/text, proof timeline, whale and access-route diagrams are original SVG compositions. They are not measurements, recordings or data plots.
-- **Audio**: the optional interface cue is a short synthesized tone generated in the browser. There is no music, no narration and no redistributed audio.
+- **Audio**: the optional interface cue is a short synthesized tone generated in the browser. Both videos are deliberately silent and captioned. Neither contains music, narration, synthetic voices, or redistributed audio.
 - **Fonts**: a system font stack only (Georgia / Trebuchet MS / Segoe UI / system monospace). No fonts are downloaded or redistributed.
 - **Demo video, project screenshot and social preview** (`public/demo.mp4`, `public/project-screenshot.jpg`, `public/social-preview.png`) capture the application and include NASA Earthset under the terms above. The demo also shows the separately licensed Gaia visualization; see the [demo transcript and credits](public/demo.html). The example personal line and imported entries are illustrative.
+- **Competition trailer** (`public/trailer.mp4`) uses the NASA Earthset photograph at the opening (framed to widescreen, not retouched), the separately licensed ESA visualization within the captured application, and the actual exported PNG on the closing title card. See the [trailer transcript and shot credits](public/trailer.html). The portrait still presents a sample visitor line, not a quotation or testimony.
 - The favicon is the project's own original orbital brand mark (MIT, as part of the application code). No third-party marks or icons are used.
 
 ## Production

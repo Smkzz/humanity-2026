@@ -81,7 +81,7 @@ test('all six chapters are reachable by keyboard and steps change the figure', a
     // step controls move forward and the step label changes
     if (scene.steps.length > 1) {
       const firstLabel = await page.locator('.scale-inspect h2').textContent();
-      await pressEnterOn(page, page.getByRole('button', { name: 'Next →' }));
+      await pressEnterOn(page, page.getByRole('button', { name: 'Next detail →' }));
       const secondLabel = await page.locator('.scale-inspect h2').textContent();
       expect(secondLabel).not.toBe(firstLabel);
       expect(secondLabel).toBe(scene.steps[1].label);
@@ -93,6 +93,43 @@ test('all six chapters are reachable by keyboard and steps change the figure', a
   // final chapter links to closing
   await pressEnterOn(page, page.getByRole('link', { name: 'Closing →' }));
   await expect(page.locator('.closing h1')).toBeVisible();
+  await context.close();
+});
+
+test('chapter letter-ready: home lead precedes details, link only with full trio, ordered draft', async ({ browser, baseURL }) => {
+  const context = await browser.newContext({ channel: 'msedge', reducedMotion: 'reduce', baseURL });
+  const page = await context.newPage();
+  await page.goto('/#/journey/home');
+  const lead = page.locator('.lead-moment');
+  const inspect = page.locator('.scale-inspect');
+  await expect(lead).toBeVisible();
+  await expect(inspect).toBeVisible();
+  const precedes = await lead.evaluate(
+    (element, details) => Boolean(element.compareDocumentPosition(details!) & Node.DOCUMENT_POSITION_FOLLOWING),
+    await inspect.elementHandle(),
+  );
+  expect(precedes).toBe(true);
+
+  const titles: string[] = [];
+  titles.push((await page.locator('.lead-moment h3').textContent())!.trim());
+  await page.locator('.lead-moment .carry').click();
+  expect(await page.getByRole('link', { name: 'Write my letter' }).count()).toBe(0);
+
+  await page.goto('/#/journey/conversation');
+  titles.push((await page.locator('.lead-moment h3').textContent())!.trim());
+  await page.locator('.lead-moment .carry').click();
+  expect(await page.getByRole('link', { name: 'Write my letter' }).count()).toBe(0);
+
+  await page.goto('/#/journey/inherited-question');
+  titles.push((await page.locator('.lead-moment h3').textContent())!.trim());
+  await page.locator('.lead-moment .carry').click();
+  const ready = page.getByRole('link', { name: 'Write my letter' });
+  await expect(ready).toBeVisible();
+  await expect(page.locator('.chapter-nav')).toBeVisible();
+  await ready.click();
+  await expect(page.locator('h1')).toHaveText('You chose these three moments.');
+  const picks = (await page.locator('.capsule-item h3').allTextContents()).map((t) => t.trim());
+  expect(picks).toEqual(titles);
   await context.close();
 });
 
@@ -126,6 +163,31 @@ test('evidence opens, escape closes and focus returns to the opener', async ({ b
   });
   expect(focusBack).toContain('evidence-open');
   expect(page.url()).not.toContain('e=');
+  await context.close();
+});
+
+test('atlas evidence history survives back, forward and escape', async ({ browser, baseURL }) => {
+  const context = await browser.newContext({ channel: 'msedge', reducedMotion: 'reduce', baseURL });
+  const page = await context.newPage();
+  // build prior history so a mistaken extra back() would visibly leave the atlas
+  await page.goto('/#/journey/what-reaches-people');
+  await expect(page.locator('main h1')).toHaveText('What reaches people');
+  await page.goto('/#/year');
+  await expect(page.locator('main h1')).toHaveText('The year in 24 moments');
+  for (let round = 0; round < 3; round++) {
+    await pressEnterOn(page, page.locator('.atlas-grid .evidence-open').first());
+    const dialog = page.locator('dialog[open]');
+    await expect(dialog).toBeVisible();
+    await page.goBack();
+    await expect(page.locator('dialog[open]')).toHaveCount(0);
+    await page.goForward();
+    await expect(page.locator('dialog[open]')).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(page.locator('dialog[open]')).toHaveCount(0);
+    await expect(page.locator('main h1')).toHaveText('The year in 24 moments');
+    expect(new URL(page.url()).hash).toBe('#/year');
+    await expect(page.locator('.atlas-grid .moment-card')).toHaveCount(24);
+  }
   await context.close();
 });
 
@@ -363,6 +425,17 @@ test('v2 legacy golden exports reproduce their frozen bytes', async ({ browser, 
   await (await dl2).saveAs(p2);
   const b2 = fs.readFileSync(p2);
   expect(crypto.createHash('sha256').update(b2).digest('hex')).toBe('4a157d50473b7a768cdd783cd1a04c90e415c0b702e147480c245b041fce4ed6');
+
+  // same trio and hope frozen under the current v3 composition
+  await page.goto('/#/capsule?v=1&edition=2026-12-06-v3&m=artemis-ii,speech-bci,sei-whale&h=share-opportunity');
+  await expect(page.getByTestId('letter-body')).toBeVisible();
+  const dl3 = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Download text' }).click();
+  const p3 = path.join(ARTIFACTS, 'v3-letter.txt');
+  await (await dl3).saveAs(p3);
+  const b3 = fs.readFileSync(p3);
+  expect(Buffer.byteLength(b3)).toBe(1643);
+  expect(crypto.createHash('sha256').update(b3).digest('hex')).toBe('a508362f30dffdd6bf1de7e2b7421f3c58004bfda473d1c032c647433d6afd4a');
   await context.close();
 });
 

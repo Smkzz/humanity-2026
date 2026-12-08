@@ -73,11 +73,11 @@ export function MomentCard({
 export function EvidenceDialog({
   momentId,
   dialogRef,
-  onClose,
+  onDismiss,
 }: {
   momentId: string;
   dialogRef: React.RefObject<HTMLDialogElement | null>;
-  onClose: () => void;
+  onDismiss: () => void;
 }) {
   const closeRef = useRef<HTMLButtonElement>(null);
   const moment = momentById.get(momentId);
@@ -88,10 +88,10 @@ export function EvidenceDialog({
 
   if (!moment) {
     return (
-      <dialog ref={dialogRef} aria-labelledby="evidence-title" className="evidence" onClose={onClose}>
+      <dialog ref={dialogRef} aria-labelledby="evidence-title" className="evidence" onCancel={(event) => { event.preventDefault(); onDismiss(); }}>
         <h2 id="evidence-title">Evidence</h2>
         <p>This record is not part of the approved edition.</p>
-        <button type="button" ref={closeRef} onClick={onClose} className="close-btn">
+        <button type="button" ref={closeRef} onClick={onDismiss} className="close-btn">
           Close
         </button>
       </dialog>
@@ -105,10 +105,10 @@ export function EvidenceDialog({
   const unshownLimitations = moment.limitations.filter((l) => !shownQualifiers.has(l));
 
   return (
-    <dialog ref={dialogRef} aria-labelledby="evidence-title" className="evidence" onClose={onClose}>
+    <dialog ref={dialogRef} aria-labelledby="evidence-title" className="evidence" onCancel={(event) => { event.preventDefault(); onDismiss(); }}>
       <div className="evidence-head">
         <h2 id="evidence-title">Evidence — {moment.title}</h2>
-        <button type="button" ref={closeRef} onClick={onClose} className="close-btn" aria-label="Close evidence panel">
+        <button type="button" ref={closeRef} onClick={onDismiss} className="close-btn" aria-label="Close evidence panel">
           Close ✕
         </button>
       </div>

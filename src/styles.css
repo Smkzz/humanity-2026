@@ -544,6 +544,19 @@ main:focus {
   cursor: default;
 }
 
+.chapter-letter-ready {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem 1rem;
+  margin: 1.8rem 0 0;
+}
+
+.chapter-letter-ready span {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
 .chapter-nav {
   display: flex;
   justify-content: space-between;
@@ -1359,7 +1372,8 @@ details.related .related-grid { margin-top: 1rem; }
 .journey--home .chapter > .eyebrow,
 .journey--home .chapter > h1,
 .journey--home .related,
-.journey--home .chapter-nav {
+.journey--home .chapter-nav,
+.journey--home .chapter-letter-ready {
   max-width: 44rem;
 }
 
@@ -1384,7 +1398,8 @@ details.related .related-grid { margin-top: 1rem; }
 .journey--larger-map .chapter > .eyebrow,
 .journey--larger-map .chapter > h1,
 .journey--larger-map .related,
-.journey--larger-map .chapter-nav {
+.journey--larger-map .chapter-nav,
+.journey--larger-map .chapter-letter-ready {
   max-width: 44rem;
 }
 
