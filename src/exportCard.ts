@@ -1,7 +1,6 @@
 import type { CapsuleRecord } from './contracts';
 import { HOPES } from './capsuleModel';
-import { momentById, niceDate } from './content';
-import { VERSION } from './edition';
+import { conciseDateBasis, momentById, niceDate } from './content';
 
 function wrapLines(ctx: CanvasRenderingContext2D, text: string, maxWidth: number): string[] {
   const words = text.split(/\s+/).filter(Boolean);
@@ -67,20 +66,24 @@ export async function makeCapsulePng(r: CapsuleRecord, projectUrl: string): Prom
     ctx.lineTo(1136, y - 12);
     ctx.stroke();
 
-    ctx.fillStyle = '#a1d1e8';
-    ctx.font = mono(20);
-    const date = m ? niceDate(m.displayDate) : '';
-    ctx.fillText(`${i + 1} · ${date}`, 65, y + 10, 185);
+    if (m) {
+      ctx.fillStyle = '#a1d1e8';
+      ctx.font = mono(18);
+      ctx.fillText(`${i + 1} · ${niceDate(m.displayDate)}`, 64, y + 22, 223);
+      ctx.fillStyle = '#eac791';
+      ctx.font = body(18);
+      ctx.fillText(conciseDateBasis(m.dateReason), 64, y + 52, 226);
+    }
 
     ctx.fillStyle = '#f5efe4';
     ctx.font = georgia(30);
-    ctx.fillText(m ? m.title : id, 260, y + 34, 850);
+    ctx.fillText(m ? m.title : id, 312, y + 34, 824);
 
     if (m) {
       ctx.fillStyle = '#b5c2ce';
       ctx.font = body(21);
-      const lines = wrapLines(ctx, m.short, 850);
-      (lines.length > 2 ? [m.short] : lines).forEach((line, li) => ctx.fillText(line, 260, y + 69 + li * 26, 850));
+      const lines = wrapLines(ctx, m.short, 824);
+      (lines.length > 2 ? [m.short] : lines).forEach((line, li) => ctx.fillText(line, 312, y + 66 + li * 24, 824));
     }
   });
 
@@ -93,7 +96,7 @@ export async function makeCapsulePng(r: CapsuleRecord, projectUrl: string): Prom
   }
   ctx.fillStyle = '#b5c2ce';
   ctx.font = mono(18);
-  ctx.fillText(`Edition through 6 December 2026 · ${VERSION}`, 64, 564, 1072);
+  ctx.fillText(`Edition through 6 December 2026 · ${r.contentVersion}`, 64, 564, 1072);
 
   ctx.fillStyle = '#a1d1e8';
   ctx.font = mono(18);

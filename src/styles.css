@@ -249,6 +249,7 @@ main:focus {
 }
 
 .btn.secondary {
+  background: transparent;
   border: 1px solid var(--muted);
   color: var(--paper);
 }
@@ -1108,3 +1109,34 @@ dialog.evidence::backdrop {
     padding: 1.1rem 1rem;
   }
 }
+
+/* bring-your-own-year + related disclosure (final pass) */
+.bring-page { width: min(calc(100% - 2rem), 44rem); margin: 2rem auto 3rem; }
+.bring-link { margin-top: 0.8rem; font-size: 0.95rem; color: #b5c2ce; }
+.bring-page .file-label { display: block; margin: 1.2rem 0 0.4rem; font-size: 0.95rem; color: #b5c2ce; }
+.bring-page input[type=file] { display: block; margin-bottom: 1rem; color: #b5c2ce; }
+.bring-page form .btn { margin-top: 0.4rem; }
+.import-error { color: #e8956b; outline: none; }
+.import-error:focus-visible { outline: 2px solid #eac791; outline-offset: 4px; }
+.format-details { margin: 1rem 0; border: 1px solid #354450; border-radius: 6px; padding: 0.7rem 1rem; }
+.format-details summary { cursor: pointer; padding: 0.5rem; color: #eac791; }
+.format-details summary:focus-visible { outline: 2px solid #eac791; outline-offset: 2px; }
+.format-body ul { margin: 0.6rem 0 0.4rem; padding-left: 1.2rem; }
+.format-body li { margin-bottom: 0.4rem; }
+.bring-spotlight { border-left: 3px solid #eac791; padding: 0.4rem 0 0.4rem 1.1rem; margin: 1.2rem 0; }
+.bring-spotlight h2 { margin: 0.3rem 0 0.6rem; overflow-wrap: anywhere; }
+.bring-spotlight p { overflow-wrap: anywhere; }
+.bring-spotlight a { overflow-wrap: anywhere; }
+.year-preview { background: #0b1118; border: 1.5px solid #eac791; border-radius: 8px; padding: 1.4rem 1.6rem; margin: 1.2rem 0; }
+.year-preview-kicker { font-family: ui-monospace, 'Courier New', monospace; font-size: 0.8rem; color: #eac791; text-transform: uppercase; letter-spacing: 0.08em; margin: 0; }
+.year-preview-title { font-family: Georgia, 'Times New Roman', serif; font-size: 1.7rem; color: #f5efe4; margin: 0.5rem 0 0.9rem; }
+.year-preview ol { list-style: none; margin: 0; padding: 0; }
+.year-preview li { border-top: 1px solid #eac791; padding: 0.5rem 0; color: #f5efe4; overflow-wrap: anywhere; }
+.year-preview li time { font-family: ui-monospace, 'Courier New', monospace; color: #eac791; margin-right: 0.8rem; font-size: 0.9rem; }
+.year-preview-foot { color: #b5c2ce; font-size: 0.85rem; margin: 0.8rem 0 0; }
+
+details.related { margin: 2rem 0; }
+details.related > summary { cursor: pointer; padding: 0.8rem 0.9rem; border: 1px solid #354450; border-radius: 6px; color: #eac791; font-family: ui-monospace, 'Courier New', monospace; font-size: 0.9rem; letter-spacing: 0.05em; touch-action: manipulation; }
+details.related > summary:focus-visible { outline: 2px solid #eac791; outline-offset: 2px; }
+details.related .related-count { color: #b5c2ce; }
+details.related .related-grid { margin-top: 1rem; }

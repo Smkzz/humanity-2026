@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import type { Moment } from './contracts';
-import { claimById, momentById, niceDate, sourceById } from './content';
+import { claimById, conciseDateBasis, momentById, niceDate, sourceById } from './content';
 
 export function CarryButton({
   id,
@@ -49,7 +49,7 @@ export function MomentCard({
         {moment.theme} · <time dateTime={moment.displayDate}>{niceDate(moment.displayDate)}</time>
       </p>
       <h3>{moment.title}</h3>
-      {!compact && <p className="date-reason">{moment.dateReason}</p>}
+      <p className="date-reason">{compact ? conciseDateBasis(moment.dateReason) : moment.dateReason}</p>
       <p>{moment.short}</p>
       {leadClaims.length > 0 && (
         <div className="lead-claim">

@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { CapsuleRecord } from './contracts';
 import { HOPES, SUGGESTED, capsuleHash, compose, createCapsule, letterText, parseCapsule } from './capsuleModel';
-import { momentById, niceDate } from './content';
+import { conciseDateBasis, momentById, niceDate } from './content';
+import { downloadBlob } from './download';
 import { VERSION } from './edition';
 
 const HOPE_KEY = `humanity-2026-hope-${VERSION}`;
@@ -57,17 +58,6 @@ async function copyText(text: string): Promise<boolean> {
   } catch {
     return false;
   }
-}
-
-function downloadBlob(blob: Blob, filename: string): void {
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = filename;
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-  window.setTimeout(() => URL.revokeObjectURL(url), 4000);
 }
 
 export function LetterView({ record }: { record: CapsuleRecord }) {
@@ -201,7 +191,7 @@ function CapsuleItem({
   return (
     <li className="capsule-item">
       <p className="eyebrow">
-        {m.theme} · <time dateTime={m.displayDate}>{niceDate(m.displayDate)}</time>
+        {m.theme} · <time dateTime={m.displayDate}>{niceDate(m.displayDate)}</time> · {conciseDateBasis(m.dateReason)}
       </p>
       <h3>{m.title}</h3>
       <p>{m.short}</p>

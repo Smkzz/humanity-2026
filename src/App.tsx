@@ -8,6 +8,7 @@ import type { EvidenceType, Theme } from './contracts';
 import { CUTOFF, SCOPE, VERSION, assets, closing, opening, scenes } from './edition';
 
 const Capsule = lazy(() => import('./Capsule'));
+const BringYear = lazy(() => import('./BringYearPage'));
 
 const MONTHS = [
   'January', 'February', 'March', 'April', 'May', 'June',
@@ -27,6 +28,7 @@ type Route =
   | { page: 'read' }
   | { page: 'year' }
   | { page: 'capsule' }
+  | { page: 'bring' }
   | { page: 'about' };
 
 const HASH_SCAN_CAP = 480;
@@ -52,6 +54,7 @@ function parseHash(hash: string): { route: Route; evidenceId: string | null } {
   else if (segments[0] === 'read') route = { page: 'read' };
   else if (segments[0] === 'year') route = { page: 'year' };
   else if (segments[0] === 'capsule') route = { page: 'capsule' };
+  else if (segments[0] === 'bring') route = { page: 'bring' };
   else if (segments[0] === 'about') route = { page: 'about' };
   return { route, evidenceId };
 }
@@ -285,6 +288,9 @@ export default function App() {
           <a href={journeyHref}>JOURNEY</a>
           <a href="#/year">THE YEAR</a>
           <a href="#/read">READ</a>
+          <a href="#/bring" aria-current={route.page === 'bring' ? 'true' : undefined}>
+            Bring your own year
+          </a>
           <a href="#/capsule">
             CARRY FORWARD{' '}
             <span className="capsule-count" aria-label={`${carried.length} of three moments carried`}>
@@ -310,6 +316,11 @@ export default function App() {
         {route.page === 'capsule' && (
           <Suspense fallback={<p className="loading">Loading capsule…</p>}>
             <Capsule ids={carried} toggle={toggleCarry} openEvidence={openEvidence} hash={capsuleHashProp} suggest={suggestCarried} />
+          </Suspense>
+        )}
+        {route.page === 'bring' && (
+          <Suspense fallback={<p className="loading">Loading…</p>}>
+            <BringYear />
           </Suspense>
         )}
         {route.page === 'about' && <AboutPage />}
@@ -360,6 +371,9 @@ function OpeningPage() {
                 Read the story
               </a>
             </div>
+            <p className="bring-link">
+              Or <a href="#/bring">bring your own year</a> — a small file of your moments, composed locally.
+            </p>
           </div>
         </div>
         <div className="edition-strip">
@@ -511,8 +525,10 @@ function JourneyPage({
         )}
 
         {relatedMoments.length > 0 && (
-          <section className="related" aria-label="Related moments">
-            <h2 className="eyebrow">Related</h2>
+          <details className="related">
+            <summary>
+              Related moments <span className="related-count">({relatedMoments.length})</span>
+            </summary>
             <div className="related-grid">
               {relatedMoments.map((m) => (
                 <MomentCard
@@ -526,7 +542,7 @@ function JourneyPage({
                 />
               ))}
             </div>
-          </section>
+          </details>
         )}
 
         <nav className="chapter-nav" aria-label="Chapter navigation">
@@ -796,6 +812,13 @@ function AboutPage() {
         storage you can clear at any time; the edition works identically without it. There is no account, no app
         analytics, no collection of personal data, and nothing is asked of you to keep for a century — the letter
         travels as a link or a file you choose to pass on.
+      </p>
+      <h2>Bring your own year</h2>
+      <p>
+        The <a href="#/bring">bring-your-own-year page</a> reads a small JSON file you choose. The file is parsed in
+        your browser and stays in page memory only: it is never uploaded, never written to browser storage, never
+        put into a link, and leaving the page or reloading clears it. Optional source links in your file open only
+        if you choose to open them.
       </p>
       <h2>Sound</h2>
       <p>

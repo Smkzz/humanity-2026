@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "events": [
+    {
+      "date": "2026-02-08",
+      "title": "Opened the seed library",
+      "description": "I organized our first swap of seeds and growing notes."
+    },
+    {
+      "date": "2026-06-14",
+      "title": "Made room for more neighbors",
+      "description": "We built an extra planter so more people could join in."
+    },
+    {
+      "date": "2026-10-03",
+      "title": "Shared the last harvest",
+      "description": "We set a long table and cooked together."
+    }
+  ]
+}

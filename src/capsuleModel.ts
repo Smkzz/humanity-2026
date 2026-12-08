@@ -4,13 +4,18 @@ import { VERSION, fragments } from './edition';
 
 export const SUGGESTED = ['artemis-ii', 'speech-bci', 'sei-whale'] as const;
 
+// v1 remains the curated content edition; v2 distinguishes the composition
+// edition whose hopes carry full sentences. Schema v=1 format is unchanged.
+export const CURRENT_CAPSULE_VERSION = '2026-12-06-v2';
+export type CapsuleVersion = typeof VERSION | typeof CURRENT_CAPSULE_VERSION;
+
 export const HOPES = [
-  { id: 'reduce-suffering', label: 'reduce preventable suffering' },
-  { id: 'understand-more', label: 'understand more' },
-  { id: 'protect-life', label: 'protect life' },
-  { id: 'share-opportunity', label: 'share opportunity' },
-  { id: 'wise-tools', label: 'use powerful tools wisely' },
-  { id: 'explore-space', label: 'explore beyond Earth' },
+  { id: 'reduce-suffering', label: 'reduce preventable suffering', sentence: 'I hope we prevent more of the suffering we know how to avoid.' },
+  { id: 'understand-more', label: 'understand more', sentence: 'I hope we keep asking questions that change how we understand the world.' },
+  { id: 'protect-life', label: 'protect life', sentence: 'I hope we protect the living world that makes our lives possible.' },
+  { id: 'share-opportunity', label: 'share opportunity', sentence: 'I hope more people get a real chance to shape the future.' },
+  { id: 'wise-tools', label: 'use powerful tools wisely', sentence: 'I hope we use powerful tools carefully and take responsibility for their effects.' },
+  { id: 'explore-space', label: 'explore beyond Earth', sentence: 'I hope we keep exploring beyond Earth without losing sight of home.' },
 ] as const;
 
 export function parseCapsule(
@@ -25,12 +30,16 @@ export function parseCapsule(
   const version = p.get('v'), edition = p.get('edition'), raw = p.get('m'), hope = p.get('h');
   if (!version || !/^[1-9][0-9]*$/.test(version) || !edition || !/^\d{4}-\d{2}-\d{2}-v[1-9][0-9]*$/.test(edition) || !raw)
     return { kind: 'invalid' };
-  if (version !== '1' || edition !== VERSION) return { kind: 'unsupported' };
-  const record = createCapsule(raw.split(','), hope);
+  if (version !== '1' || (edition !== VERSION && edition !== CURRENT_CAPSULE_VERSION)) return { kind: 'unsupported' };
+  const record = createCapsule(raw.split(','), hope, edition);
   return record ? { kind: 'shared', record } : { kind: 'invalid' };
 }
 
-export function createCapsule(ids: readonly string[], hopeId: string | null): CapsuleRecord | null {
+export function createCapsule(
+  ids: readonly string[],
+  hopeId: string | null,
+  contentVersion: CapsuleVersion = CURRENT_CAPSULE_VERSION,
+): CapsuleRecord | null {
   const [a, b, c] = ids;
   if (
     ids.length !== 3 ||
@@ -40,7 +49,7 @@ export function createCapsule(ids: readonly string[], hopeId: string | null): Ca
     (hopeId !== null && !HOPES.some((h) => h.id === hopeId))
   )
     return null;
-  return { schemaVersion: 1, contentVersion: VERSION, eventIds: [a, b, c], hopeId, layoutVersion: 1 };
+  return { schemaVersion: 1, contentVersion, eventIds: [a, b, c], hopeId, layoutVersion: 1 };
 }
 
 export function capsuleHash(r: CapsuleRecord): string {
@@ -48,7 +57,7 @@ export function capsuleHash(r: CapsuleRecord): string {
 }
 
 export type LetterParagraph = { kind: 'text' | 'heading'; text: string };
-export type Composed = { paragraphs: readonly LetterParagraph[]; sources: readonly Source[] };
+export type Composed = { paragraphs: readonly LetterParagraph[]; sources: readonly Source[]; contentVersion: string };
 
 // Fixed composition for this frozen edition. Do not paraphrase.
 export function compose(r: CapsuleRecord): Composed {
@@ -85,7 +94,10 @@ export function compose(r: CapsuleRecord): Composed {
   const hope = HOPES.find((h) => h.id === r.hopeId);
   if (hope) {
     paragraphs.push({ kind: 'heading', text: 'What I hope follows' });
-    paragraphs.push({ kind: 'text', text: `May we find more ways to ${hope.label}.` });
+    paragraphs.push({
+      kind: 'text',
+      text: r.contentVersion === VERSION ? `May we find more ways to ${hope.label}.` : hope.sentence,
+    });
   } else {
     paragraphs.push({
       kind: 'text',
@@ -97,13 +109,13 @@ export function compose(r: CapsuleRecord): Composed {
     text: 'Whatever became of these possibilities, this is the small part of our unfinished year I chose to carry toward you.',
   });
   paragraphs.push({ kind: 'text', text: 'From 2026' });
-  return { paragraphs, sources };
+  return { paragraphs, sources, contentVersion: r.contentVersion };
 }
 
 // Identical on any host: no origin or URL is appended.
 export function letterText(c: Composed): string {
   return (
     c.paragraphs.map((p) => p.text).join('\n\n') +
-    `\n\nEdition: ${VERSION} · coverage through 6 December 2026\nSources\n${c.sources.map((s) => `${s.institution} — ${s.url}`).join('\n')}\n`
+    `\n\nEdition: ${c.contentVersion} · coverage through 6 December 2026\nSources\n${c.sources.map((s) => `${s.institution} — ${s.url}`).join('\n')}\n`
   );
 }

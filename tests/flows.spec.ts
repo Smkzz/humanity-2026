@@ -2,6 +2,7 @@ import { expect, test, type Browser, type BrowserContext, type Page } from '@pla
 import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
+import crypto from 'node:crypto';
 import { approved } from '../src/content';
 import { scenes } from '../src/edition';
 
@@ -198,7 +199,7 @@ test('capsule draft: suggested trio, hope, compose, downloads and share link', a
   expect(letterTextContent).toContain('Dear reader in 2126,');
   expect(letterTextContent).toContain('What we witnessed');
   expect(letterTextContent).toContain('What I hope follows');
-  expect(letterTextContent).toContain('May we find more ways to share opportunity.');
+  expect(letterTextContent).toContain('I hope more people get a real chance to shape the future.');
   expect(letterTextContent).toContain('From 2026');
   // ordered fragments: Moon before BCI before whale
   const moonIdx = letterTextContent.indexOf('Artemis II');
@@ -208,7 +209,7 @@ test('capsule draft: suggested trio, hope, compose, downloads and share link', a
   expect(letterTextContent.indexOf('IUCN moved the sei whale')).toBeGreaterThan(bciIdx);
   // share link carries exactly the fixture-style hash
   const shareValue = await page.getByTestId('share-link').inputValue();
-  expect(shareValue).toContain('#/capsule?v=1&edition=2026-12-06-v1&m=artemis-ii,speech-bci,sei-whale&h=share-opportunity');
+  expect(shareValue).toContain('#/capsule?v=1&edition=2026-12-06-v2&m=artemis-ii,speech-bci,sei-whale&h=share-opportunity');
   expect(shareValue.startsWith(origin)).toBe(true);
 
   // download text
@@ -219,7 +220,7 @@ test('capsule draft: suggested trio, hope, compose, downloads and share link', a
   const textPath = path.join(ARTIFACTS, 'draft-letter.txt');
   await textDownload.saveAs(textPath);
   const saved = fs.readFileSync(textPath, 'utf8');
-  expect(saved).toContain('Edition: 2026-12-06-v1 · coverage through 6 December 2026');
+  expect(saved).toContain('Edition: 2026-12-06-v2 · coverage through 6 December 2026');
   expect(saved).toContain('Sources\n');
   expect(saved).not.toContain(origin);
 
@@ -249,12 +250,18 @@ test('fixture share link renders identical letter in fresh contexts and text art
       const dlPromise = page.waitForEvent('download');
       await page.getByRole('button', { name: 'Download text' }).click();
       const dl = await dlPromise;
-      await dl.saveAs(path.join(ARTIFACTS, 'local-fixture.txt'));
+      await dl.saveAs(path.join(ARTIFACTS, 'final-pass-v1-letter.txt'));
     }
     await context.close();
   }
   expect(letters[0]).toBe(letters[1]);
-  const fixture = fs.readFileSync(path.join(ARTIFACTS, 'local-fixture.txt'), 'utf8');
+  // v1 letters keep the legacy hope sentence verbatim
+  expect(letters[0]).toContain('May we find more ways to share opportunity.');
+  const fixture = fs.readFileSync(path.join(ARTIFACTS, 'final-pass-v1-letter.txt'), 'utf8');
+  expect(Buffer.byteLength(fixture, 'utf8')).toBe(1939);
+  expect(crypto.createHash('sha256').update(fixture, 'utf8').digest('hex')).toBe(
+    'dd0d1b4d9e0c6aff790aa2315145fbd25d31f839e83fd75a081285250990b1b0',
+  );
   expect(fixture).toContain('Dear reader in 2126,');
   expect(fixture).toContain('Sources\n');
   // letter body text reproduces the start of the downloadable fixture exactly
@@ -401,6 +408,21 @@ test('built site works when served under a hosting subpath', async ({ browser })
     const shareValue = await page.getByTestId('share-link').inputValue();
     expect(shareValue).toContain(prefix);
     expect(shareValue).toContain(FIXTURE_HASH);
+
+    // public template resource resolves under the subpath and drives the import
+    const tplResp = await page.request.get(`http://127.0.0.1:${port}${prefix}my-year-template.json`);
+    expect(tplResp.ok()).toBe(true);
+    const tpl = await tplResp.text();
+    expect(JSON.parse(tpl).version).toBe(1);
+    await page.goto(`http://127.0.0.1:${port}${prefix}#/bring`);
+    await expect(page.locator('h1')).toHaveText('Bring your own year');
+    const tmpFile = path.join(ARTIFACTS, 'tpl-upload.json');
+    fs.writeFileSync(tmpFile, tpl);
+    await page.locator('input[type=file]').setInputFiles(tmpFile);
+    await page.getByRole('button', { name: 'Import my year' }).click();
+    await expect(page.locator('h1')).toHaveText('Opening moment');
+    await expect(page.locator('.bring-spotlight h2')).toHaveText('Opened the seed library');
+    fs.unlinkSync(tmpFile);
     await context.close();
   } finally {
     server.close();
