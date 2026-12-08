@@ -17,10 +17,11 @@ export function CarryButton({
     <button
       type="button"
       className={carried ? 'carry carried' : 'carry'}
-      aria-pressed={carried}
+      aria-pressed={full && !carried ? undefined : carried}
+      aria-haspopup={full && !carried ? 'dialog' : undefined}
       onClick={() => onToggle(id)}
     >
-      {carried ? 'Carried — remove' : full ? 'Capsule holds three' : 'Carry forward'}
+      {carried ? 'Carried — remove' : full ? 'Swap into my letter' : 'Carry forward'}
     </button>
   );
 }

@@ -7,7 +7,7 @@
 
 ## Third-party media
 
-### Earthset photograph (the only redistributed image)
+### Earthset photograph
 
 - **Earthset, 6 April 2026 — NASA / Artemis II crew.** Actual event photograph.
 - Image article: https://www.nasa.gov/image-article/earthset/
@@ -15,12 +15,23 @@
 - Usage policy: https://www.nasa.gov/nasa-brand-center/images-and-media/ (NASA informational use guidelines; no endorsement or protected marks implied.)
 - Modification: resized and re-encoded as WebP (`public/earthset.webp`, 1600×1066). The photograph is also featured in the project screenshot, the social preview card and the demo video as part of the running application, under the same informational use.
 
+### The Milky Way galaxy and its neighbours (face-on)
+
+- **ESA/Gaia/DPAC; visualization by Stefan Payne-Wardenaar.** Scientific reconstruction informed by Gaia data, not a photograph or a plot of catalogue positions.
+- [ESA asset record](https://www.esa.int/media/about-us/directorates/science/gaia/the-milky-way-galaxy-and-its-neighbours-face-on) · [CC BY-SA 3.0 IGO](https://creativecommons.org/licenses/by-sa/3.0/igo/).
+- `public/gaia-face-on.webp` is a resized (1440×810), re-encoded, uncropped rendition of ESA's published web asset under the same license. No ESA endorsement is implied.
+
+### Casey Harrell
+
+- The named participant and the quoted sentence come from [Harrell and researcher Nicholas Card's first-person account](https://communities.springernature.com/posts/living-life-through-a-brain-computer-interface-223d2ee9-5491-4929-91cf-306d6429eeab). This is an attributed excerpt; the account is not relicensed with this project.
+- UC Davis Health's photographs show the real participant. No clear redistribution authorization was found for them, so none is used here. The schematic is original and does not reconstruct his speech; no voice or patient footage is reproduced or synthesized.
+
 ## Everything else
 
-- **Schematics are illustrative**: the signal/text, proof timeline, star-field, whale and access-route diagrams are original decorative SVG compositions. They are not measurements, recordings or data plots.
+- **Schematics are illustrative**: the signal/text, proof timeline, whale and access-route diagrams are original SVG compositions. They are not measurements, recordings or data plots.
 - **Audio**: the optional interface cue is a short synthesized tone generated in the browser. There is no music, no narration and no redistributed audio.
 - **Fonts**: a system font stack only (Georgia / Trebuchet MS / Segoe UI / system monospace). No fonts are downloaded or redistributed.
-- **Demo video, project screenshot and social preview** (`public/demo.mp4`, `public/project-screenshot.jpg`, `public/social-preview.png`) are captures of the application itself and are provided for informational reuse under the same terms as the design work above; the NASA photograph appears in them as described.
+- **Demo video, project screenshot and social preview** (`public/demo.mp4`, `public/project-screenshot.jpg`, `public/social-preview.png`) capture the application and include NASA Earthset under the terms above. The demo also shows the separately licensed Gaia visualization; see the [demo transcript and credits](public/demo.html). The example personal line and imported entries are illustrative.
 - The favicon is the project's own original orbital brand mark (MIT, as part of the application code). No third-party marks or icons are used.
 
 ## Production

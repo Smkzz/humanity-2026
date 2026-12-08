@@ -1,11 +1,12 @@
-import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Fragment, Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { EarthImage, SceneArt, earthCredit } from './art';
 import { cancelCue, playCue, quietSound, setSoundEnabled } from './audio';
 import { CarryButton, EvidenceDialog, MomentCard } from './components';
-import { SUGGESTED } from './capsuleModel';
-import { approved, claimById, momentById, niceDate } from './content';
+import { SwapDialog } from './SwapDialog';
+import { SUGGESTED } from './selection';
+import { approved, claimById, momentById, niceDate, sourceById } from './content';
 import type { EvidenceType, Theme } from './contracts';
-import { CUTOFF, SCOPE, VERSION, assets, closing, opening, scenes } from './edition';
+import { CUTOFF, SCOPE, VERSION, assets, caseyQuote, closing, opening, scenes } from './edition';
 
 const Capsule = lazy(() => import('./Capsule'));
 const BringYear = lazy(() => import('./BringYearPage'));
@@ -162,6 +163,9 @@ export default function App() {
 
   const routeKey = route.page === 'journey' ? `journey/${route.sceneId}` : route.page;
 
+  const [menuOpen, setMenuOpen] = useState(false);
+  const menuRef = useRef<HTMLButtonElement>(null);
+
   useEffect(() => {
     if (firstLoadRef.current) {
       firstLoadRef.current = false;
@@ -170,6 +174,8 @@ export default function App() {
     }
     if (lastRouteKeyRef.current !== routeKey) {
       lastRouteKeyRef.current = routeKey;
+      setSwapCandidate(null);
+      setMenuOpen(false);
       window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
       mainRef.current?.focus();
     }
@@ -224,6 +230,45 @@ export default function App() {
     playCue();
   }, []);
 
+  const [swapCandidate, setSwapCandidate] = useState<string | null>(null);
+  const swapOpenerRef = useRef<HTMLElement | null>(null);
+
+  const dismissSwap = useCallback(() => {
+    setSwapCandidate(null);
+  }, []);
+
+  // focus returns to the invoking button only after the dialog has unmounted;
+  // while the modal exists, outside focus is blocked by the browser
+  const prevSwapRef = useRef<string | null>(null);
+  useEffect(() => {
+    if (prevSwapRef.current && !swapCandidate) {
+      const opener = swapOpenerRef.current;
+      swapOpenerRef.current = null;
+      if (opener && opener.isConnected) {
+        opener.focus();
+      } else {
+        mainRef.current?.focus();
+      }
+    }
+    prevSwapRef.current = swapCandidate;
+  }, [swapCandidate]);
+
+  const chooseSwap = useCallback(
+    (outgoing: string) => {
+      const incoming = swapCandidate;
+      setSwapCandidate(null);
+      if (!incoming) return;
+      const prev = carriedRef.current;
+      if (prev.length !== 3 || !prev.includes(outgoing) || prev.includes(incoming)) return;
+      const next = prev.map((x) => (x === outgoing ? incoming : x));
+      const oldTitle = momentById.get(outgoing)?.title ?? outgoing;
+      const newTitle = momentById.get(incoming)?.title ?? incoming;
+      commitCarried(next, `Swapped “${oldTitle}” for “${newTitle}”. Three of three carried.`);
+    },
+    [swapCandidate, commitCarried],
+  );
+
+
   const toggleCarry = useCallback(
     (id: string) => {
       if (!momentById.has(id)) return;
@@ -235,7 +280,9 @@ export default function App() {
         return;
       }
       if (prev.length >= 3) {
-        setAnnouncement('Your capsule already holds three moments. Remove one before carrying another.');
+        swapOpenerRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+        setSwapCandidate(id);
+        setAnnouncement(`Choose which moment “${title}” should replace.`);
         return;
       }
       const next = [...prev, id];
@@ -275,7 +322,16 @@ export default function App() {
       >
         Skip to content
       </a>
-      <header className="masthead">
+      <header
+        className="masthead"
+        onKeyDown={(e) => {
+          if (e.key === 'Escape' && menuOpen) {
+            e.stopPropagation();
+            setMenuOpen(false);
+            menuRef.current?.focus();
+          }
+        }}
+      >
         <a className="brand" href="#/">
           <svg className="orbital" viewBox="0 0 32 32" aria-hidden="true">
             <circle cx="16" cy="16" r="6" fill="none" stroke="currentColor" strokeWidth="1.6" />
@@ -284,18 +340,41 @@ export default function App() {
           </svg>
           <span>HUMANITY, 2026</span>
         </a>
-        <nav className="mastnav" aria-label="Edition">
+        <div className="mast-actions">
+          <a
+            href="#/capsule"
+            className="mast-capsule"
+            aria-label={`Carry forward, ${carried.length} of three moments`}
+          >
+            <span className="mast-capsule-label">Carry forward</span>
+            <span className="mast-capsule-mobile" aria-hidden="true">Letter</span>{' '}
+            <span className="capsule-count">{carried.length}/3</span>
+          </a>
+          <button
+            type="button"
+            ref={menuRef}
+            className="mast-menu"
+            aria-expanded={menuOpen}
+            aria-controls="edition-nav"
+            onClick={() => setMenuOpen((open) => !open)}
+          >
+            {menuOpen ? 'Close' : 'Menu'}
+          </button>
+        </div>
+        <nav
+          className="mastnav"
+          id="edition-nav"
+          aria-label="Edition"
+          data-open={menuOpen}
+          onClickCapture={(e) => {
+            if ((e.target as HTMLElement).closest('a')) setMenuOpen(false);
+          }}
+        >
           <a href={journeyHref}>JOURNEY</a>
           <a href="#/year">THE YEAR</a>
           <a href="#/read">READ</a>
           <a href="#/bring" aria-current={route.page === 'bring' ? 'true' : undefined}>
             Bring your own year
-          </a>
-          <a href="#/capsule">
-            CARRY FORWARD{' '}
-            <span className="capsule-count" aria-label={`${carried.length} of three moments carried`}>
-              {carried.length}/3
-            </span>
           </a>
           <button type="button" className="sound-toggle" aria-pressed={sound} onClick={toggleSound}>
             Sound {sound ? 'on' : 'off'}
@@ -308,7 +387,7 @@ export default function App() {
         {route.page === 'journey' && (
           <JourneyPage key={route.sceneId} sceneId={route.sceneId} carried={carried} onToggleCarry={toggleCarry} onOpenEvidence={openEvidence} />
         )}
-        {route.page === 'closing' && <ClosingPage />}
+        {route.page === 'closing' && <ClosingPage carried={carried} />}
         {route.page === 'read' && (
           <ReadPage carried={carried} onToggleCarry={toggleCarry} onOpenEvidence={openEvidence} />
         )}
@@ -340,6 +419,10 @@ export default function App() {
         {announcement}
       </div>
 
+      {swapCandidate && !evidenceId && (
+        <SwapDialog incoming={swapCandidate} carried={carried} onChoose={chooseSwap} onDismiss={dismissSwap} />
+      )}
+
       <EvidenceDialog momentId={evidenceId ?? ''} dialogRef={dialogRef} onClose={handleDialogClosed} />
     </div>
   );
@@ -352,27 +435,22 @@ function OpeningPage() {
         <div className="hero-stage">
           <HeroImage />
           <div className="hero-text">
-            <p className="eyebrow">AN INTERACTIVE DOCUMENTARY</p>
-            <p className="eyebrow">2026 • EDITION 01</p>
-            <h1 className="hero-title">
-              HUMANITY,
-              <br />
-              2026
-            </h1>
-            <p className="hero-sub">What became possible</p>
-            <p className="hero-scope">{SCOPE}</p>
+            <p className="eyebrow">HUMANITY, 2026 / A LETTER TO THE FUTURE</p>
+            <h1 className="hero-title">What would you carry into the next century?</h1>
+            <p className="hero-sub">
+              Explore six stories from 2026. Choose three moments worth remembering. Leave a line for whoever
+              finds them in 2126.
+            </p>
+            <p className="hero-scope">1 January–6 December 2026</p>
             <div className="hero-cta">
               {scenes[0] && (
                 <a className="btn primary" href={`#/journey/${encodeURIComponent(scenes[0].id)}`}>
-                  Begin the journey
+                  Begin your letter to 2126
                 </a>
               )}
-              <a className="btn secondary" href="#/read">
-                Read the story
-              </a>
             </div>
             <p className="bring-link">
-              Or <a href="#/bring">bring your own year</a> — a small file of your moments, composed locally.
+              <a href="#/read">Read the story</a> · <a href="#/bring">bring your own year</a>
             </p>
           </div>
         </div>
@@ -458,8 +536,128 @@ function JourneyPage({
     });
   };
 
+  const gaiaAsset = scene.visual === 'stars' ? assets.find((x) => x.path.endsWith('gaia-face-on.webp')) : undefined;
+
+  const story = (
+    <div className="chapter-story">
+      {scene.narration.map((line, i) => (
+        <Fragment key={i}>
+          <p className="narration">{line}</p>
+          {scene.id === 'conversation' && i === 0 && (
+            <figure className="casey-quote">
+              <blockquote>{caseyQuote}</blockquote>
+              <figcaption>
+                Casey Harrell,{' '}
+                <a href={sourceById.get('bci-first-person')?.url} target="_blank" rel="noreferrer">
+                  writing with the interface
+                </a>
+                , 15 June 2026
+              </figcaption>
+            </figure>
+          )}
+        </Fragment>
+      ))}
+    </div>
+  );
+
+  const figure = (
+    <figure className="scene-figure">
+      <SceneArt scene={scene} stepIndex={Math.min(stepIndex, Math.max(0, scene.steps.length - 1))} />
+      <figcaption>
+        {scene.description}
+        {gaiaAsset && (
+          <>
+            {' '}
+            {gaiaAsset.credit}; resized and re-encoded.{' '}
+            <a href={gaiaAsset.licenseUrl} target="_blank" rel="noreferrer">
+              CC BY-SA 3.0 IGO
+            </a>{' '}
+            ·{' '}
+            <a href={gaiaAsset.url} target="_blank" rel="noreferrer">
+              ESA source
+            </a>
+          </>
+        )}
+      </figcaption>
+    </figure>
+  );
+
+  const inspect = scene.steps.length > 0 && step && (
+    <section className="scale-inspect" aria-label="Step through this chapter">
+      {scene.id === 'what-we-protect' && (
+        <ol className="whale-milestones" aria-label="Conservation milestones">
+          {['2026', '1975 / 1979', '1985 / 86'].map((label, i) => (
+            <li key={label}>
+              <button
+                type="button"
+                aria-current={i === stepIndex ? 'step' : undefined}
+                onClick={() => {
+                  if (i !== stepIndex) {
+                    playCue();
+                    setStepIndex(i);
+                  }
+                }}
+              >
+                {label}
+              </button>
+            </li>
+          ))}
+        </ol>
+      )}
+      <div className="scale-controls">
+        <button type="button" onClick={() => moveStep(-1)} disabled={stepIndex === 0}>
+          ← Previous
+        </button>
+        <span>
+          {stepIndex + 1} / {scene.steps.length}
+        </span>
+        <button type="button" onClick={() => moveStep(1)} disabled={stepIndex >= scene.steps.length - 1}>
+          Next →
+        </button>
+      </div>
+      <div aria-live="polite">
+        <h2>{step.label}</h2>
+        <p>{step.text}</p>
+      </div>
+    </section>
+  );
+
+  const leadSection = lead && (
+    <section className="lead-moment" aria-label="Lead moment">
+      <MomentCard
+        moment={lead}
+        carried={carried.includes(lead.id)}
+        carryFull={carried.length >= 3}
+        onToggleCarry={onToggleCarry}
+        onOpenEvidence={onOpenEvidence}
+      />
+    </section>
+  );
+
+  const plate = (
+    <div className="chapter-plate">
+      {figure}
+      {inspect}
+    </div>
+  );
+
+  // each chapter arranges the same pieces in its own order: the photograph
+  // leads Home, the words lead the conversation, the record closes the year
+  const arrangement = (() => {
+    switch (scene.id) {
+      case 'home':
+        return [figure, story, inspect, leadSection];
+      case 'conversation':
+        return [story, leadSection, plate];
+      case 'what-reaches-people':
+        return [story, leadSection, plate];
+      default:
+        return [story, plate, leadSection];
+    }
+  })();
+
   return (
-    <div className="journey">
+    <div className={`journey journey--${scene.id}`}>
       <nav className="calendar-rail" aria-label="Edition calendar">
         <ol>
           {MONTHS.map((name, i) => (
@@ -481,48 +679,9 @@ function JourneyPage({
         </p>
         <h1>{scene.title}</h1>
 
-        <figure className="scene-figure">
-          <SceneArt scene={scene} stepIndex={Math.min(stepIndex, Math.max(0, scene.steps.length - 1))} />
-          <figcaption>{scene.description}</figcaption>
-        </figure>
-
-        {scene.steps.length > 0 && step && (
-          <section className="scale-inspect" aria-label="Step through this chapter">
-            <div className="scale-controls">
-              <button type="button" onClick={() => moveStep(-1)} disabled={stepIndex === 0}>
-                ← Previous
-              </button>
-              <span>
-                {stepIndex + 1} / {scene.steps.length}
-              </span>
-              <button type="button" onClick={() => moveStep(1)} disabled={stepIndex >= scene.steps.length - 1}>
-                Next →
-              </button>
-            </div>
-            <div aria-live="polite">
-              <h2>{step.label}</h2>
-              <p>{step.text}</p>
-            </div>
-          </section>
-        )}
-
-        {scene.narration.map((line, i) => (
-          <p key={i} className="narration">
-            {line}
-          </p>
+        {arrangement.map((piece, i) => (
+          <Fragment key={i}>{piece}</Fragment>
         ))}
-
-        {lead && (
-          <section className="lead-moment" aria-label="Lead moment">
-            <MomentCard
-              moment={lead}
-              carried={carried.includes(lead.id)}
-              carryFull={carried.length >= 3}
-              onToggleCarry={onToggleCarry}
-              onOpenEvidence={onOpenEvidence}
-            />
-          </section>
-        )}
 
         {relatedMoments.length > 0 && (
           <details className="related">
@@ -579,28 +738,30 @@ function JourneyPage({
   );
 }
 
-function ClosingPage() {
-  const credit = earthCredit();
+function ClosingPage({ carried }: { carried: readonly string[] }) {
+  const full = carried.length === 3;
   return (
     <div className="closing">
-      <p className="eyebrow">Closing</p>
-      <h1>What we carry forward</h1>
-      {closing.map((line, i) => (
-        <p key={i} className="narration">
-          {line}
+      <p className="eyebrow">06 STORIES / YOUR TURN</p>
+      <h1>{full ? 'You chose these three moments.' : 'What would you carry?'}</h1>
+      {full ? (
+        <ol className="closing-picks">
+          {carried.map((id) => (
+            <li key={id}>{momentById.get(id)?.title ?? id}</li>
+          ))}
+        </ol>
+      ) : (
+        <p className="narration">
+          {carried.length === 0
+            ? 'Nothing carried yet — the atlas and the journey are still open.'
+            : `${carried.length} of three moments carried so far.`}
         </p>
-      ))}
-      <figure className="closing-earth">
-        <EarthImage className="art earth-photo" />
-        <figcaption>
-          {credit ? credit.credit : 'Earthset — NASA'} · Earth sets behind the lunar horizon, 6 April 2026.
-        </figcaption>
-      </figure>
+      )}
+      <p className="closing-question">What should someone in 2126 know about why you chose them?</p>
       <p>
-        <a className="text-link" href="#/capsule">
+        <a className="btn primary" href="#/capsule">
           Open your capsule
         </a>{' '}
-        ·{' '}
         <a className="text-link" href="#/year">
           Revisit the year
         </a>
@@ -639,7 +800,21 @@ function ReadPage({
               <span className="numeral">{String(i + 1).padStart(2, '0')}</span> {scene.title}
             </h2>
             {scene.narration.map((line, j) => (
-              <p key={j}>{line}</p>
+              <Fragment key={j}>
+                <p>{line}</p>
+                {scene.id === 'conversation' && j === 0 && (
+                  <figure className="casey-quote">
+                    <blockquote>{caseyQuote}</blockquote>
+                    <figcaption>
+                      Casey Harrell,{' '}
+                      <a href={sourceById.get('bci-first-person')?.url} target="_blank" rel="noreferrer">
+                        writing with the interface
+                      </a>
+                      , 15 June 2026
+                    </figcaption>
+                  </figure>
+                )}
+              </Fragment>
             ))}
             {leadClaims.map((c) => (
               <div key={c.id} className="lead-claim">
@@ -798,9 +973,9 @@ function AboutPage() {
         life. Every moment shown here is an approved record: each lead claim carries dated sources you can open and
         check yourself, with the date we checked them and any corrections noted.
       </p>
-      <h2>Fragments and production</h2>
+      <h2>Composition and production</h2>
       <p>
-        Reviewed fragments compiled from checked evidence are composed locally. Production used Devin Fusion (GPT-6.2
+        The letter and portrait are composed locally from checked summaries. Production used Devin Fusion (GPT-6.2
         Sol XHigh Thinking + SWE-2.1 Medium, as identified in the session) for source review, writing, implementation
         and checks. No deployed inference.
       </p>
@@ -808,10 +983,11 @@ function AboutPage() {
       <p>
         You may carry up to three moments forward. Shared links encode only the selected moment IDs, an optional
         hope, and the format and edition versions — anyone opening one sees the same frozen edition text, composed
-        locally in their browser. Your picks and hope are stored only in this browser, in optional guarded local
-        storage you can clear at any time; the edition works identically without it. There is no account, no app
-        analytics, no collection of personal data, and nothing is asked of you to keep for a century — the letter
-        travels as a link or a file you choose to pass on.
+        locally in their browser. Your optional line lives in memory and never appears in the link. Your picks and
+        hope are stored only in this browser, in optional guarded local storage you can clear at any time; the
+        edition works identically without it. There is no account, no app analytics, no collection of personal data,
+        and nothing is asked of you to keep for a century — the letter travels as a link or a file you choose to
+        pass on.
       </p>
       <h2>Bring your own year</h2>
       <p>
@@ -839,7 +1015,7 @@ function AboutPage() {
         ))}
       </ul>
       <p className="edition-note">
-        Edition {VERSION} · edition through {niceDate(CUTOFF)} · {SCOPE}
+        Edition {VERSION} · Through 6 December 2026 · revised presentation
       </p>
     </div>
   );

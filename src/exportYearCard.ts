@@ -44,7 +44,7 @@ function fitTitle(
   return { lines: [title], px: 26 };
 }
 
-export async function makeYearPng(year: ImportedYear): Promise<Blob> {
+export async function makeYearPng(year: ImportedYear, indices?: readonly [number, number, number]): Promise<Blob> {
   await document.fonts?.ready;
   const canvas = document.createElement('canvas');
   canvas.width = 1200;
@@ -77,7 +77,7 @@ export async function makeYearPng(year: ImportedYear): Promise<Blob> {
   ctx.font = body(22);
   ctx.fillText(`${year.events.length} imported events · three chronological moments`, 64, 175);
 
-  spotlight(year.events).forEach((m, i) => {
+  spotlight(year.events, indices).forEach((m, i) => {
     const y = 212 + 103 * i;
     ctx.strokeStyle = '#eac791';
     ctx.lineWidth = 1;

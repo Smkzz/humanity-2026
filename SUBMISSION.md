@@ -6,7 +6,7 @@ HUMANITY, 2026 — What became possible
 
 ## Writeup
 
-HUMANITY, 2026 turns 24 documented moments from NASA mission records, WHO reports, published studies and other public sources into a six-chapter documentary. Carry three moments into a letter to 2126 with text, PNG and a reproducible link. For your own year, open Bring your own year, download the JSON template, fill it with dated events and import the file locally. Walk through three moments and export a PNG card or text. No account or live model.
+What would you carry into the next century? HUMANITY, 2026 tells six stories from NASA mission records, published studies, WHO reports and other public sources. Choose three moments, leave an optional line for 2126, and save a portrait card and letter. Share a link to the moments without your private line. To tell your own year, open Bring your own year, edit the JSON template, import it locally and choose three highlights. No account or live model.
 
 ## Model declaration
 
@@ -24,7 +24,7 @@ Devin Fusion (GPT-6.2 Sol XHigh Thinking + SWE-2.1 Medium, as identified by the 
 
 ## Remaining owner action
 
-Sign in as `@smkzz` at [Hackyard Yard #8](https://hackyard.tech/yards/yard-8) and submit this entry by **11 December 2026 at 20:00 Helsinki (18:00 UTC)**. Use the 451-character writeup, model declaration, public repo and direct MP4 above. If the form requests a screenshot upload, use [`public/project-screenshot.jpg`](public/project-screenshot.jpg). This pass did not submit the entry, contact the organizers, or cast votes.
+Review the [development-window evidence](SPRINT.md#eligibility-and-baseline) and verify any work not covered by those records. If satisfied, sign in as `@smkzz` at [Hackyard Yard #8](https://hackyard.tech/yards/yard-8) and submit by **11 December 2026 at 20:00 Helsinki (18:00 UTC)**. Use the 453-character writeup, model declaration, public repo and direct MP4 above. If the form requests a screenshot upload, use [`public/project-screenshot.jpg`](public/project-screenshot.jpg). This sprint did not submit, contact organizers, or cast votes.
 
 ## Competition rules log (as confirmed)
 

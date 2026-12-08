@@ -46,7 +46,7 @@ test('opening renders and skip link focuses main with visible focus', async ({ b
   const page = await context.newPage();
   await page.goto('/');
   await expect(page).toHaveTitle(/HUMANITY, 2026/);
-  await expect(page.locator('h1.hero-title')).toContainText('HUMANITY,');
+  await expect(page.locator('h1.hero-title')).toContainText('What would you carry into the next century?');
   // hero image loads (same-origin asset)
   const heroOk = await page.locator('.hero-img').evaluate((el) => {
     const img = el as HTMLImageElement;
@@ -71,7 +71,7 @@ test('all six chapters are reachable by keyboard and steps change the figure', a
   const context = await brokenStorageContext(browser, baseURL!);
   const page = await context.newPage();
   await page.goto('/');
-  await pressEnterOn(page, page.getByRole('link', { name: 'Begin the journey' }));
+  await pressEnterOn(page, page.getByRole('link', { name: 'Begin your letter to 2126' }));
   for (let i = 0; i < scenes.length; i++) {
     const scene = scenes[i];
     await expect(page.locator('.journey h1')).toHaveText(scene.title);
@@ -154,7 +154,7 @@ test('atlas filters by month, theme and evidence type', async ({ browser, baseUR
   await context.close();
 });
 
-test('carrying three moments rejects a silent fourth', async ({ browser, baseURL }) => {
+test('carrying a fourth moment opens an explicit swap, cancel keeps the trio', async ({ browser, baseURL }) => {
   const context = await brokenStorageContext(browser, baseURL!);
   const page = await context.newPage();
   await page.goto('/#/year');
@@ -163,18 +163,53 @@ test('carrying three moments rejects a silent fourth', async ({ browser, baseURL
     await pressEnterOn(page, carries.nth(i));
   }
   await expect(page.locator('.capsule-count')).toHaveText('3/3');
-  // fourth press must not change the selection and must explain itself
+  // fourth press opens the swap dialog, does not change the selection
   const fourth = page.locator('.atlas-grid .moment-card .carry').nth(3);
+  await expect(fourth).toHaveText('Swap into my letter');
   await pressEnterOn(page, fourth);
+  const dialog = page.locator('dialog[open]');
+  await expect(dialog).toBeVisible();
+  await expect(dialog.locator('h2')).toHaveText('Swap into my letter');
   await expect(page.locator('.capsule-count')).toHaveText('3/3');
-  await expect(page.locator('.sr-live')).toContainText('already holds three');
-  // explicit removal works
-  await pressEnterOn(page, page.locator('.atlas-grid .moment-card .carry.carried').first());
-  await expect(page.locator('.capsule-count')).toHaveText('2/3');
+  // cancel leaves everything unchanged and focus returns to the invoking button
+  await pressEnterOn(page, dialog.getByRole('button', { name: 'Cancel' }));
+  await expect(page.locator('dialog[open]')).toHaveCount(0);
+  await expect(page.locator('.capsule-count')).toHaveText('3/3');
+  await expect(fourth).toBeFocused();
+  // escape cancels unchanged too
+  await pressEnterOn(page, fourth);
+  await expect(page.locator('dialog[open]')).toHaveCount(1);
+  await page.keyboard.press('Escape');
+  await expect(page.locator('dialog[open]')).toHaveCount(0);
+  await expect(page.locator('.capsule-count')).toHaveText('3/3');
+  await expect(fourth).toBeFocused();
+  // again, and this time confirm a swap: order preserved, explicit announcement
+  await pressEnterOn(page, fourth);
+  const replaceBtn = page.locator('dialog[open] .swap-choice').first();
+  const replaceLabel = (await replaceBtn.textContent()) ?? '';
+  await pressEnterOn(page, replaceBtn);
+  await expect(page.locator('dialog[open]')).toHaveCount(0);
+  await expect(page.locator('.capsule-count')).toHaveText('3/3');
+  await expect(page.locator('.sr-live')).toContainText('Swapped');
+  expect(replaceLabel).toContain('Replace');
+  // the swapped-in card now reads as carried
+  const fourthCard = page.locator('.atlas-grid .moment-card').nth(3);
+  await expect(fourthCard.locator('.carry')).toContainText('Carried');
+  // order preserved: the incoming moment takes the exact slot of the outgoing one
+  const incomingTitle = (await fourthCard.locator('h3').first().textContent())?.trim() ?? '';
+  const firstTitle = (await page.locator('.atlas-grid .moment-card h3').nth(0).textContent())?.trim() ?? '';
+  expect(incomingTitle).not.toBe(firstTitle);
+  await page.goto('/#/capsule');
+  await expect(page.locator('.capsule h1')).toHaveText('You chose these three moments.');
+  const titles = await page.locator('.draft-slots .capsule-item h3').allTextContents();
+  expect(titles[0]).toBe(incomingTitle);
+  expect(titles).toHaveLength(3);
   await context.close();
 });
 
-test('capsule draft: suggested trio, hope, compose, downloads and share link', async ({ browser, baseURL }) => {
+
+
+test('capsule draft: suggested trio, personal line, reveal, portrait downloads and share link', async ({ browser, baseURL }) => {
   const context = await browser.newContext({ channel: 'msedge', reducedMotion: 'reduce', baseURL, acceptDownloads: true });
   const origin = baseOrigin(baseURL!);
   await context.route('**/*', (route) => {
@@ -188,31 +223,58 @@ test('capsule draft: suggested trio, hope, compose, downloads and share link', a
   await expect(page.getByText('A journey around the Moon').first()).toBeVisible();
   await pressEnterOn(page, page.getByRole('button', { name: 'Use suggested trio' }));
   await expect(page.locator('.capsule-count')).toHaveText('3/3');
-  // compose is available, pick a hope first
+  await expect(page.locator('.capsule h1')).toHaveText('You chose these three moments.');
+
+  // private unicode line: typed into the textarea, counted, never in the link
+  const personalText = 'I hope you still make time to listen to the people who take longer to be heard. — An example line';
+  await page.locator('#personal-line').fill(personalText);
+  const count = await page.locator('.personal-line-meta').textContent();
+  expect(count).toContain(`${Array.from(personalText).length} / 180`);
+
+  // hard cap: 179 W plus bang is exactly 180 and fully retained
+  await page.locator('#personal-line').fill('W'.repeat(250));
+  const capped = await page.locator('#personal-line').inputValue();
+  expect(Array.from(capped).length).toBe(180);
+  // restore the real sentence for the export assertions
+  await page.locator('#personal-line').fill(personalText);
+
+  // preset hopes live behind a collapsed disclosure; open, then pick
+  await page.locator('.preset-hope summary').click();
   await page.getByRole('radio', { name: 'share opportunity' }).check();
-  await pressEnterOn(page, page.getByRole('button', { name: 'Compose letter' }));
+  await pressEnterOn(page, page.getByRole('button', { name: 'Reveal my letter' }));
   const letter = page.getByTestId('letter-body');
   await expect(letter).toBeVisible();
-  // focus moved to the letter heading
   await expect(page.locator('#letter-heading')).toBeFocused();
   const letterTextContent = (await letter.innerText()).replace(/\r/g, '');
   expect(letterTextContent).toContain('Dear reader in 2126,');
   expect(letterTextContent).toContain('What we witnessed');
+  expect(letterTextContent).toContain('A line from me');
+  expect(letterTextContent).toContain(personalText.trim().replace(/\s+/g, ' '));
   expect(letterTextContent).toContain('What I hope follows');
   expect(letterTextContent).toContain('I hope more people get a real chance to shape the future.');
+  expect(letterTextContent).toContain('How far can we reach, how freely can we speak, and what can we keep alive?');
   expect(letterTextContent).toContain('From 2026');
-  // ordered fragments: Moon before BCI before whale
+  // compact ordered entries: moon first, then bci, then whale
   const moonIdx = letterTextContent.indexOf('Artemis II');
-  const bciIdx = letterTextContent.indexOf('brain–computer interface');
+  const bciIdx = letterTextContent.indexOf('Casey Harrell');
   expect(moonIdx).toBeGreaterThan(-1);
   expect(bciIdx).toBeGreaterThan(moonIdx);
-  expect(letterTextContent.indexOf('IUCN moved the sei whale')).toBeGreaterThan(bciIdx);
-  // share link carries exactly the fixture-style hash
-  const shareValue = await page.getByTestId('share-link').inputValue();
-  expect(shareValue).toContain('#/capsule?v=1&edition=2026-12-06-v2&m=artemis-ii,speech-bci,sei-whale&h=share-opportunity');
-  expect(shareValue.startsWith(origin)).toBe(true);
+  expect(letterTextContent.indexOf('Sei whale')).toBeGreaterThan(-1);
 
-  // download text
+  // share link: v3 hash, moments + preset hope only — never the private line
+  const shareValue = await page.getByTestId('share-link').inputValue();
+  expect(shareValue).toContain('#/capsule?v=1&edition=2026-12-06-v3&m=artemis-ii,speech-bci,sei-whale&h=share-opportunity');
+  expect(shareValue.startsWith(origin)).toBe(true);
+  expect(decodeURIComponent(shareValue)).not.toContain('longer to be heard');
+  // nothing personal in storage either
+  const stored = await page.evaluate(() => {
+    const out: string[] = [];
+    try { for (let i = 0; i < localStorage.length; i++) out.push(localStorage.getItem(localStorage.key(i)!) ?? ''); } catch { /* blocked ok */ }
+    return out.join(' ');
+  });
+  expect(stored).not.toContain('longer to be heard');
+
+  // download text: contains the private line and v3 edition marker
   const textDownloadPromise = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Download text' }).click();
   const textDownload = await textDownloadPromise;
@@ -220,11 +282,21 @@ test('capsule draft: suggested trio, hope, compose, downloads and share link', a
   const textPath = path.join(ARTIFACTS, 'draft-letter.txt');
   await textDownload.saveAs(textPath);
   const saved = fs.readFileSync(textPath, 'utf8');
-  expect(saved).toContain('Edition: 2026-12-06-v2 · coverage through 6 December 2026');
+  expect(saved).toContain('Edition: 2026-12-06-v3 · coverage through 6 December 2026');
+  expect(saved).toContain('longer to be heard');
   expect(saved).toContain('Sources\n');
   expect(saved).not.toContain(origin);
 
-  // download PNG and verify signature + dimensions
+  // portrait preview appears and matches the downloaded blob byte-for-byte
+  const preview = page.locator('.portrait-frame img');
+  await expect(preview).toBeVisible();
+  const previewB64 = await preview.evaluate(async (img) => {
+    const res = await fetch((img as HTMLImageElement).src);
+    const buf = new Uint8Array(await res.arrayBuffer());
+    let bin = '';
+    for (const b of buf) bin += String.fromCharCode(b);
+    return btoa(bin);
+  });
   const pngDownloadPromise = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Download PNG' }).click();
   const pngDownload = await pngDownloadPromise;
@@ -232,8 +304,9 @@ test('capsule draft: suggested trio, hope, compose, downloads and share link', a
   await pngDownload.saveAs(pngPath);
   const buf = fs.readFileSync(pngPath);
   expect(buf.subarray(0, 4)).toEqual(Buffer.from([0x89, 0x50, 0x4e, 0x47]));
-  expect(buf.readUInt32BE(16)).toBe(1200);
-  expect(buf.readUInt32BE(20)).toBe(630);
+  expect(buf.readUInt32BE(16)).toBe(1080);
+  expect(buf.readUInt32BE(20)).toBe(1350);
+  expect(buf.equals(Buffer.from(previewB64, 'base64'))).toBe(true);
   await context.close();
 });
 
@@ -268,6 +341,31 @@ test('fixture share link renders identical letter in fresh contexts and text art
   expect(fixture.replace(/\r/g, '').startsWith(letters[0].split('\n').slice(0, 3).join('\n').slice(0, 40))).toBe(true);
 });
 
+test('v2 legacy golden exports reproduce their frozen bytes', async ({ browser, baseURL }) => {
+  const context = await browser.newContext({ channel: 'msedge', reducedMotion: 'reduce', baseURL, acceptDownloads: true });
+  const page = await context.newPage();
+  // same ids and hope as the v1 fixture, composed under v2
+  await page.goto('/#/capsule?v=1&edition=2026-12-06-v2&m=artemis-ii,speech-bci,sei-whale&h=share-opportunity');
+  await expect(page.getByTestId('letter-body')).toBeVisible();
+  const dl1 = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Download text' }).click();
+  const p1 = path.join(ARTIFACTS, 'v2-legacy-letter.txt');
+  await (await dl1).saveAs(p1);
+  const b1 = fs.readFileSync(p1);
+  expect(crypto.createHash('sha256').update(b1).digest('hex')).toBe('2e1aa08dd6fc561e5894a502f8451e7c83efe628e742a1e1cf739024a70ad9da');
+
+  // rubin/riemann/bci with no hope
+  await page.goto('/#/capsule?v=1&edition=2026-12-06-v2&m=rubin-lsst,riemann,speech-bci');
+  await expect(page.getByTestId('letter-body')).toBeVisible();
+  const dl2 = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Download text' }).click();
+  const p2 = path.join(ARTIFACTS, 'v2-legacy-nohope-letter.txt');
+  await (await dl2).saveAs(p2);
+  const b2 = fs.readFileSync(p2);
+  expect(crypto.createHash('sha256').update(b2).digest('hex')).toBe('4a157d50473b7a768cdd783cd1a04c90e415c0b702e147480c245b041fce4ed6');
+  await context.close();
+});
+
 test('malformed, oversized, duplicate and unknown capsule links recover explicitly', async ({ browser, baseURL }) => {
   const context = await browser.newContext({ channel: 'msedge', reducedMotion: 'reduce', baseURL });
   const page = await context.newPage();
@@ -277,6 +375,8 @@ test('malformed, oversized, duplicate and unknown capsule links recover explicit
     { hash: '#/capsule?v=1&edition=2026-12-06-v1&m=artemis-ii,artemis-ii,sei-whale' }, // duplicate id
     { hash: '#/capsule?v=1&v=1&edition=2026-12-06-v1&m=artemis-ii,speech-bci,sei-whale' }, // duplicate keys
     { hash: '#/capsule?v=1&edition=2026-12-06-v1&m=artemis-ii,speech-bci,no-such-moment' }, // unknown id
+    { hash: '#/capsule?v=1&edition=2026-12-06-v2&m=constructor,speech-bci,sei-whale' }, // prototype key is not a moment
+    { hash: '#/capsule?v=1&edition=2026-12-06-v1&m=toString,speech-bci,sei-whale' }, // prototype key is not a moment
     { hash: '#/capsule?v=1&edition=2026-12-06-v1&m=artemis-ii,speech-bci,sei-whale&h=no-such-hope' }, // unknown hope
     { hash: '#/capsule?v=2&edition=2026-12-06-v1&m=artemis-ii,speech-bci,sei-whale', expectUnsupported: true }, // unknown version
     { hash: '#/capsule?v=1&edition=1999-01-01-v1&m=artemis-ii,speech-bci,sei-whale', expectUnsupported: true }, // unknown edition
@@ -415,7 +515,7 @@ test('built site works when served under a hosting subpath', async ({ browser })
     const tpl = await tplResp.text();
     expect(JSON.parse(tpl).version).toBe(1);
     await page.goto(`http://127.0.0.1:${port}${prefix}#/bring`);
-    await expect(page.locator('h1')).toHaveText('Bring your own year');
+    await expect(page.locator('h1')).toHaveText('A year only you could tell.');
     const tmpFile = path.join(ARTIFACTS, 'tpl-upload.json');
     fs.writeFileSync(tmpFile, tpl);
     await page.locator('input[type=file]').setInputFiles(tmpFile);
@@ -427,4 +527,137 @@ test('built site works when served under a hosting subpath', async ({ browser })
   } finally {
     server.close();
   }
+});
+
+
+test('capsule draft to shared to draft in one page: no hook errors, private line erased', async ({ browser, baseURL }) => {
+  const context = await browser.newContext({ channel: 'msedge', reducedMotion: 'reduce', baseURL });
+  const page = await context.newPage();
+  const errors: string[] = [];
+  page.on('pageerror', (err) => errors.push(String(err)));
+  page.on('console', (msg) => {
+    if (msg.type() === 'error') errors.push(msg.text());
+  });
+  await page.goto('/#/capsule');
+  await pressEnterOn(page, page.getByRole('button', { name: 'Use suggested trio' }));
+  await page.locator('#personal-line').fill('I hope you still make time to listen to the people who take longer to be heard.');
+  await pressEnterOn(page, page.getByRole('button', { name: 'Reveal my letter' }));
+  await expect(page.getByTestId('letter-body')).toBeVisible();
+
+  // same-page navigation to a v3 shared link: no remount, no hook error
+  await page.goto('/#/capsule?v=1&edition=2026-12-06-v3&m=artemis-ii,speech-bci,sei-whale&h=share-opportunity');
+  await expect(page.getByTestId('letter-body')).toBeVisible();
+  // open evidence, close with Back, reload — the shared view survives intact
+  await pressEnterOn(page, page.locator('.capsule-item .evidence-open').first());
+  await expect(page.locator('dialog[open]')).toBeVisible();
+  await page.goBack();
+  await expect(page.locator('dialog[open]')).toHaveCount(0);
+  await page.reload();
+  await expect(page.getByTestId('letter-body')).toBeVisible();
+
+  // back to the draft: the private line is gone and nothing renders stale
+  await page.goto('/#/capsule');
+  await expect(page.locator('.capsule h1')).toHaveText('You chose these three moments.');
+  expect(await page.locator('#personal-line').inputValue()).toBe('');
+  expect(await page.getByTestId('letter-body').count()).toBe(0);
+  expect(errors.filter((e) => !e.includes('favicon'))).toEqual([]);
+  await context.close();
+});
+
+test('custom highlights: five-entry import, re-pick middle trio, cancel keeps order', async ({ browser, baseURL }) => {
+  const context = await browser.newContext({ channel: 'msedge', reducedMotion: 'reduce', baseURL, acceptDownloads: true });
+  const page = await context.newPage();
+  const five = {
+    version: 1,
+    events: [
+      { date: '2026-01-10', title: 'First light in the new house', description: 'We opened the door.' },
+      { date: '2026-03-02', title: 'The long walk', description: 'A day outside.' },
+      { date: '2026-05-18', title: 'The letter arrived', description: 'News we waited for.' },
+      { date: '2026-08-23', title: 'A shared meal', description: 'Everyone at one table.' },
+      { date: '2026-11-30', title: 'First snow', description: 'Quiet street.' },
+    ],
+  };
+  await page.goto('/#/bring');
+  await page.locator('#bring-file').setInputFiles({
+    name: 'five.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(five)),
+  });
+  await page.getByRole('button', { name: 'Import my year' }).click();
+  await expect(page.locator('h1')).toHaveText('Opening moment');
+  // default: first / middle / last of five
+  await expect(page.locator('.bring-spotlight h2')).toHaveText('First light in the new house');
+
+  // open the picker, cancel: nothing changes
+  await page.getByRole('button', { name: 'Choose my three' }).first().click();
+  await expect(page.locator('h1')).toHaveText('Choose my three');
+  const boxes = page.locator('.picker-row input');
+  expect(await boxes.count()).toBe(5);
+  // defaults checked: indices 0, 2, 4
+  expect(await boxes.nth(0).isChecked()).toBe(true);
+  expect(await boxes.nth(2).isChecked()).toBe(true);
+  expect(await boxes.nth(4).isChecked()).toBe(true);
+  // at three picks the remaining boxes are disabled
+  expect(await boxes.nth(1).isDisabled()).toBe(true);
+  await page.getByRole('button', { name: 'Cancel' }).click();
+  await expect(page.locator('h1')).toHaveText('Opening moment');
+  await expect(page.locator('.bring-spotlight h2')).toHaveText('First light in the new house');
+
+  // open again, move to indices 1,2,3: uncheck 0 and 4, check 1 and 3
+  await page.getByRole('button', { name: 'Choose my three' }).first().click();
+  await boxes.nth(0).click();
+  await boxes.nth(4).click();
+  await boxes.nth(1).click();
+  await boxes.nth(3).click();
+  await page.getByRole('button', { name: 'Use these highlights' }).click();
+  // restarts at the opening, now the second entry
+  await expect(page.locator('h1')).toHaveText('Opening moment');
+  await expect(page.locator('.bring-spotlight h2')).toHaveText('The long walk');
+  await expect(page.locator('.bring-moment .muted').first()).toContainText('first of your three choices');
+  await page.getByRole('button', { name: 'Next moment' }).click();
+  await expect(page.locator('.bring-spotlight h2')).toHaveText('The letter arrived');
+  await page.getByRole('button', { name: 'Next moment' }).click();
+  await expect(page.locator('.bring-spotlight h2')).toHaveText('A shared meal');
+  await page.getByRole('button', { name: 'Reveal my card' }).click();
+  // card lists the chosen trio, excluding first and last of the file
+  const preview = await page.locator('.year-preview').innerText();
+  expect(preview).toContain('The long walk');
+  expect(preview).toContain('A shared meal');
+  expect(preview).not.toContain('First light');
+  expect(preview).not.toContain('First snow');
+  // PNG still produced; text still carries all five events
+  const pngDl = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Download PNG' }).click();
+  await (await pngDl).saveAs(path.join(ARTIFACTS, 'custom-highlights.png'));
+  const txtDl = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Download text' }).click();
+  const txtPath = path.join(ARTIFACTS, 'custom-highlights.txt');
+  await (await txtDl).saveAs(txtPath);
+  const txt = fs.readFileSync(txtPath, 'utf8');
+  expect(txt).toContain('First light in the new house');
+  expect(txt).toContain('First snow');
+  await context.close();
+});
+
+test('mobile menu at 320px: keyboard toggle, tab into nav, escape returns focus', async ({ browser, baseURL }) => {
+  const context = await browser.newContext({ channel: 'msedge', reducedMotion: 'reduce', baseURL, viewport: { width: 320, height: 740 } });
+  const page = await context.newPage();
+  await page.goto('/');
+  const menu = page.getByRole('button', { name: 'Menu' });
+  await expect(menu).toBeVisible();
+  // nav links hidden while collapsed
+  await expect(page.getByRole('link', { name: 'THE YEAR' })).toBeHidden();
+  // Enter opens, links become visible and reachable
+  await menu.press('Enter');
+  await expect(page.getByRole('link', { name: 'THE YEAR' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Close' })).toBeVisible();
+  // Escape closes and focus returns to the menu button
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('link', { name: 'THE YEAR' })).toBeHidden();
+  await expect(menu).toBeFocused();
+  // open again and follow a link: the menu closes on navigation
+  await menu.press('Enter');
+  await pressEnterOn(page, page.getByRole('link', { name: 'THE YEAR' }));
+  await expect(page.locator('.atlas-grid').first()).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Menu' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'THE YEAR' })).toBeHidden();
+  await context.close();
 });

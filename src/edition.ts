@@ -16,9 +16,13 @@ export const sources: readonly Source[] = [
     'NASA records the Pacific splashdown on April 10 local time.'),
   source('nasa-earthset', 'NASA', 'https://www.nasa.gov/image-article/earthset/', '2026-04-07',
     'Identifies the photographer as the Artemis II crew and dates the Earthset image to April 6.'),
-  source('bci-paper', 'Nature Neuroscience / PubMed Central', 'https://pmc.ncbi.nlm.nih.gov/articles/PMC13375540/', '2026-06-15',
+  source('bci-paper', 'Nature Medicine / PubMed Central', 'https://pmc.ncbi.nlm.nih.gov/articles/PMC13375540/', '2026-06-15',
     'The paper reports home use, attempted-speech and cursor decoding, and the role of care partners.',
-    'Use the paper’s 19-month home-use interval. The June date is publication, not the duration of the experiment.'),
+    'Corrects the journal name in the historical export. The June date is publication; the paper describes 19 months of home use.'),
+  source('bci-uc-davis', 'UC Davis Health', 'https://health.ucdavis.edu/news/headlines/brain-computer-interface-enables-independent-accurate-communication-for-man-living-with-als/2026/06', '2026-06-15',
+    'The research institution names Casey Harrell as the BrainGate2 participant and describes his communication and computer use at home.'),
+  source('bci-first-person', 'Casey Harrell and Nicholas Card / Springer Nature Research Communities', 'https://communities.springernature.com/posts/living-life-through-a-brain-computer-interface-223d2ee9-5491-4929-91cf-306d6429eeab', '2026-06-15',
+    'Harrell co-wrote the account using the interface and describes why computer control mattered alongside speech.'),
   source('fda-otarmeni', 'U.S. Food and Drug Administration', 'https://www.fda.gov/news-events/press-announcements/fda-approves-first-ever-gene-therapy-treatment-genetic-hearing-loss-under-national-priority-voucher', '2026-04-23',
     'The FDA describes eligibility, accelerated approval, improved hearing in 80% of 20 evaluable patients, and follow-up.'),
   source('alpo-remark', 'Levent Alpöge', 'https://alpo.ge/remark.pdf', '2026-11-20',
@@ -39,6 +43,8 @@ export const sources: readonly Source[] = [
     'ESA distinguishes the catalogue’s 2.8 billion sources from roughly two billion stars with position and motion information.'),
   source('iucn-december', 'International Union for Conservation of Nature', 'https://iucn.org/press-release/202612/sei-whale-and-arabian-oryx-recoveries-highlight-conservation-wins-iucn-red?language=en', '2026-12-03',
     'Red List update records both reassessments. It describes probable sei whale recovery in some populations, not a precise global census.'),
+  source('noaa-sei', 'NOAA Fisheries', 'https://www.fisheries.noaa.gov/species/sei-whale', null,
+    'Records regional catch agreements and the IWC commercial whaling decision from the 1985/86 season. Lists the separate U.S. Endangered Species Act status.'),
   source('un-bbnj', 'United Nations Treaty Collection', 'https://treaties.un.org/pages/ViewDetails.aspx?chapter=21&clang=_en&mtdsg_no=XXI-10&src=TREATY', null,
     'The depositary records adoption in 2023 and entry into force on 17 January 2026.'),
   source('who-world-aids-day', 'World Health Organization', 'https://www.who.int/micronesia/news/detail-global/30-11-2026-who-calls-for-equitable-access-to-hiv-services-and-innovations-to-end-aids', '2026-11-30',
@@ -108,9 +114,9 @@ const records: readonly Draft[] = [
     id: 'speech-bci', title: 'An ordinary conversation', theme: 'Health',
     displayDate: '2026-06-15', publicationDate: '2026-06-15', dateReason: 'Study publication',
     observationPeriod: '19 months of earlier follow-up', geography: 'United States',
-    placement: 'core-2', sourceIds: ['bci-paper'], evidenceType: 'Peer-reviewed study',
+    placement: 'core-2', sourceIds: ['bci-paper', 'bci-uc-davis', 'bci-first-person'], evidenceType: 'Peer-reviewed study',
     stage: 'Reported', role: 'Measured result',
-    statement: 'A June study reported more than 3,800 hours of investigational home brain–computer interface use by one participant over earlier follow-up. The system decoded attempted speech and supported computer control. Care partners helped with setup; researchers did not need to be present during home use.',
+    statement: 'A June study reported more than 3,800 hours of investigational home brain–computer interface use by Casey Harrell, one participant with ALS, over 19 months. The system decoded attempted speech and supported computer control. Care partners helped with setup; researchers did not need to be present during home use.',
     limits: ['One participant, not an established result across patients.', 'The wired research system is not a wireless consumer product and does not read arbitrary thoughts.'],
     why: 'A different way to say what you choose to say can matter more than a lab benchmark.',
     short: 'Investigational home speech BCI · one participant',
@@ -152,7 +158,7 @@ const records: readonly Draft[] = [
     dateReason: 'Catalogue release', observationPeriod: '66 months of earlier Gaia observations', geography: 'Milky Way and beyond',
     placement: 'core-4', sourceIds: ['esa-gaia', 'esa-gaia-counts'], evidenceType: 'Institutional announcement',
     statement: 'ESA released Gaia Data Release 4 with information on 2.8 billion celestial sources, including position and motion information for about two billion stars.',
-    limits: ['The total counts sources, not just stars.', 'Our illustration contains no measured Gaia coordinates.'],
+    limits: ['The total counts sources, not just stars.', 'The face-on visualization is a reconstruction, not a photograph or an interactive plot of the catalogue.'],
     why: 'A catalogue makes more of the sky available to investigate, not just admire.',
     short: 'Gaia DR4 · 2.8 billion celestial sources, not all stars',
   },
@@ -160,7 +166,7 @@ const records: readonly Draft[] = [
     id: 'sei-whale', title: 'A recovery measured in generations', theme: 'Planet',
     displayDate: '2026-12-03', eventDate: '2026-12-03', publicationDate: '2026-12-03',
     dateReason: 'Red List reassessment', observationPeriod: 'Decades of protection and population observations', geography: 'Global oceans',
-    placement: 'core-5', sourceIds: ['iucn-december'], evidenceType: 'Assessment', role: 'Inference',
+    placement: 'core-5', sourceIds: ['iucn-december', 'noaa-sei'], evidenceType: 'Assessment', role: 'Inference',
     statement: 'IUCN moved the sei whale from Endangered to Vulnerable, citing signs of recovery after decades of protection. The species is still threatened.',
     limits: ['Recovery took decades and remains uneven and difficult to measure.', 'Not a result of the 2026 high-seas treaty.'],
     why: 'A better classification is the visible edge of decades of work, not a clean ending.',
@@ -354,8 +360,8 @@ export const fragments: readonly Fragment[] = records.map(r => ({
 }));
 
 export const opening: readonly string[] = [
-  'We spent the year learning how far we could reach. From there, the place we came from looked very small.',
-  'This is not a scoreboard for the planet. It is a collection of things that changed shape when we looked closely. What became possible—and for whom?',
+  'From beyond the Moon, the place we came from fit inside one frame.',
+  'From here, a year is too big to hold all at once. Begin with one story. You can decide which three you want to send onward.',
 ];
 
 export const scenes: readonly Scene[] = [
@@ -363,8 +369,8 @@ export const scenes: readonly Scene[] = [
     id: 'home', title: 'Home', leadEventId: 'artemis-ii', related: ['august-eclipse'], visual: 'earth', seconds: 35,
     description: 'Actual event photograph: a small, partly lit Earth sets behind a cratered lunar horizon. Artemis II crew, NASA, 6 April 2026. The distance steps are not to scale.',
     narration: [
-      'Start with the edge of the Moon. Beyond its folds and craters, a blue crescent is about to disappear. Try finding the coastlines, then notice how little of the scene they take up.',
-      'We tend to narrate exploration as a story about leaving. Turn the photograph around in your mind. The other subject is the place the crew came back to.',
+      'The edge of the Moon fills the foreground. Behind it, the blue crescent is Earth.',
+      'Stay with the photograph for a moment. Then see how far the crew went before they could turn back toward it.',
     ],
     steps: [
       { label: 'Earthset', text: 'The Artemis II crew photographed Earth slipping behind the lunar horizon.' },
@@ -376,11 +382,11 @@ export const scenes: readonly Scene[] = [
     id: 'conversation', title: 'One conversation', leadEventId: 'speech-bci', related: ['otof-therapy'], visual: 'speech', seconds: 50,
     description: 'Simplified schematic from attempted speech to displayed text. The waveform and text bars are illustrations, not recordings or participant speech.',
     narration: [
-      'Some breakthroughs fit inside an ordinary conversation. There is a thought you choose to put into words, a pause, and another person waiting for you to finish.',
-      'Here, the device offers another way to get words onto a screen. The person decides what to say. Set aside speed for a moment and think about the freedom to initiate a conversation at all.',
+      'Casey Harrell wrote about the morning he realized he could no longer sing to his daughter. She was two. In his account, getting words onto a screen was only part of what he wanted back.',
+      'With the research system at home, he could send his own messages and emails. He no longer had to wait for researchers to be in the room. What he wrote, and when, was up to him.',
     ],
     steps: [
-      { label: 'Attempt', text: 'The participant attempts to speak the words he wants to communicate.' },
+      { label: 'Attempt', text: 'Harrell attempts to speak the words he chooses to communicate.' },
       { label: 'Decode', text: 'The investigational wired interface interprets activity linked to attempted speech; it does not read arbitrary thoughts.' },
       { label: 'Display', text: 'The system shows decoded words on a screen. In this one-person study, care partners helped set it up.' },
     ],
@@ -389,8 +395,8 @@ export const scenes: readonly Scene[] = [
     id: 'inherited-question', title: 'An inherited question', leadEventId: 'riemann', related: ['erdos-distance'], visual: 'math', seconds: 50,
     description: 'A simplified timeline of the original question, the proof announcement and the steps of evaluation. It neither depicts nor demonstrates the proof.',
     narration: [
-      'A question can outlive the people who first ask it. The primes begin with familiar small numbers; how predictably they are distributed is a far deeper question.',
-      'Now imagine inheriting an argument before you have inherited a way to explain it. A checker can certify that each step follows. Understanding why those steps are the ones to take is another kind of work.',
+      'Two, three, five, seven. You can write the first primes down without thinking very hard. Riemann’s 1859 manuscript asks a question that still takes work to explain.',
+      'In November a formal proof was certified. In December, Clay described the work ahead: understanding the argument well enough to explain why it works. A proof can be handed on before that understanding is complete.',
     ],
     steps: [
       { label: '1859 · Ask', text: 'Riemann’s paper connected a question about the zeta function to the distribution of prime numbers.' },
@@ -400,36 +406,36 @@ export const scenes: readonly Scene[] = [
   },
   {
     id: 'larger-map', title: 'A larger map', leadEventId: 'gaia-dr4', related: ['rubin-lsst'], visual: 'stars', seconds: 40,
-    description: 'Illustrative star field. The generated points are not Gaia positions, the layers are not a sample, and this is not a photograph of the Galaxy.',
+    description: 'Face-on scientific visualization informed by Gaia data, not a photograph. The image shows the Milky Way with the Large and Small Magellanic Clouds.',
     narration: [
-      'A night sky can look still. A catalogue is a way of asking it not to. Where is this star? How is it moving? How does it fit among the others?',
-      'The dots here are only a drawing. Try the different scales and then keep in mind how far the actual release exceeds anything we could put on this screen.',
+      'We see the Milky Way from inside it. To draw it from above, you need many observations from the one place you can look from.',
+      'The picture is a reconstruction. The public catalogue underneath the work lets another person ask where a star is, how it moves, and what they might see that no one has noticed.',
     ],
     steps: [
-      { label: 'One light', text: 'Start with a point. It is a drawing, not a named star or measured position.' },
-      { label: 'About 2 billion stars', text: 'ESA’s release gives position and motion information for roughly two billion stars.' },
-      { label: '2.8 billion sources', text: 'This is the wider count of celestial sources in the release, not a count of stars.' },
+      { label: 'Inside the Milky Way', text: 'Our view begins inside the galaxy. ESA’s face-on visualization is informed by Gaia observations, not a photograph made from outside.' },
+      { label: 'About 2 billion stars', text: 'The release gives position and motion information for roughly two billion stars, from 66 months of earlier observations.' },
+      { label: '2.8 billion sources', text: 'The wider catalogue counts celestial sources, including objects other than stars.' },
     ],
   },
   {
     id: 'what-we-protect', title: 'What we protect', leadEventId: 'sei-whale', related: ['high-seas', 'climate-update', 'arabian-oryx'], visual: 'whale', seconds: 50,
     description: 'Original sei whale silhouette and qualitative timeline, not a census series. The treaty and climate assessment are separate stories.',
     narration: [
-      'Some progress is measured in what is still here. In the life of a whale population, a year is too narrow a frame for recovery. Let the timeline widen.',
-      'A better classification does not make a species safe. It does show why patience belongs in a story about possibility. Keep the more difficult picture in view, too: the climate assessment beside this chapter is not a victory lap.',
+      'On 3 December, the sei whale’s global Red List category changed from Endangered to Vulnerable. The date is easy to remember. The recovery does not fit inside it.',
+      'If you go back far enough, the story passes through decisions to stop taking whales in particular waters. Those decisions were made long before anyone could read this reassessment.',
     ],
     steps: [
-      { label: '1975 · Protection', text: 'The North Pacific population gained international protection in 1975, according to IUCN.' },
-      { label: 'Decades · Observation', text: 'Later surveys suggest gains in parts of the range. These steps are not a plot of global numbers.' },
-      { label: '2026 · Reassessment', text: 'IUCN changed the status from Endangered to Vulnerable. Still threatened; not a result of this year’s treaty.' },
+      { label: '2026 · Reassessment', text: 'IUCN still considers the sei whale threatened. It remains listed as endangered under the separate U.S. Endangered Species Act.' },
+      { label: '1975 and 1979 · Regional limits', text: 'International Whaling Commission members agreed to cease sei whale catches in the North Pacific in 1975 and in the Antarctic in 1979.' },
+      { label: '1985/86 onward · Commercial whaling decision', text: 'The IWC decided in 1982 to set commercial catch limits to zero from the 1985/86 season. Gains observed decades later are uneven, not a global census or an effect of the 2026 high-seas treaty.' },
     ],
   },
   {
     id: 'what-reaches-people', title: 'What reaches people', leadEventId: 'lenacapavir-access', related: ['trachoma-timor', 'trachoma-namibia'], visual: 'access', seconds: 45,
     description: 'Illustrative stages from prevention recommendation through shipping to local delivery. This is not a map of transport routes or coverage.',
     narration: [
-      'An invention and its arrival are different events. A shipment has a date. What happens after it arrives depends on the work of local health services and the people making decisions about their own care.',
-      'This is where we come back down to Earth. The measure of possibility is not only how far something can reach. It is who can actually choose it.',
+      'On 25 November, the first shipments of generic lenacapavir for HIV prevention reached Zambia. That is the date on the delivery record.',
+      'Arrival is not the same as being able to get an appointment or choose prevention. That part depends on health workers, communities and the people making decisions about their own care.',
     ],
     steps: [
       { label: '2025 · Recommend', text: 'WHO’s recommendation covered twice-yearly injectable lenacapavir as an HIV prevention option.' },
@@ -440,9 +446,11 @@ export const scenes: readonly Scene[] = [
 ];
 
 export const closing: readonly string[] = [
-  'These moments did not solve everything. They changed what someone could do, understand or protect. That is worth remembering without turning the year into a single story of progress.',
-  'What would you carry forward? Choose three moments for a letter to the people of 2126. Leave a hope if you want to. One year. Still unfolding.',
+  'You have seen what can fit into a frame, a conversation, a proof, a catalogue, a protected stretch of ocean and a delivery record.',
+  'Which three would you want someone to find in 2126? The letter is yours to keep or share. We do not store it or send it into the future.',
 ];
+
+export const caseyQuote = 'I needed to use a computer mouse to be able to work independently.';
 
 export const assets: readonly Asset[] = [
   {
@@ -452,5 +460,16 @@ export const assets: readonly Asset[] = [
     licenseUrl: 'https://www.nasa.gov/nasa-brand-center/images-and-media/',
     modification: 'Resized and encoded as WebP; displayed with responsive framing.',
     depiction: 'actual event', depictedDate: '2026-04-06', outcome: 'NASA credit verified on image article and lunar flyby gallery.',
+  },
+  {
+    path: 'gaia-face-on.webp',
+    url: 'https://www.esa.int/media/about-us/directorates/science/gaia/the-milky-way-galaxy-and-its-neighbours-face-on',
+    creator: 'ESA/Gaia/DPAC; Stefan Payne-Wardenaar',
+    credit: 'ESA/Gaia/DPAC · visualization by Stefan Payne-Wardenaar',
+    reuse: 'Creative Commons Attribution-ShareAlike 3.0 IGO; no ESA endorsement',
+    licenseUrl: 'https://creativecommons.org/licenses/by-sa/3.0/igo/',
+    modification: 'Resized and encoded as WebP without cropping; this rendition uses the same CC BY-SA 3.0 IGO license.',
+    depiction: 'illustrative', depictedDate: null,
+    outcome: 'The asset page explicitly lists CC BY-SA 3.0 IGO and says the reconstruction includes newly released Gaia data.',
   },
 ];

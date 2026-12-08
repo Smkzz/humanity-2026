@@ -15,7 +15,7 @@ const TEMPLATE = `<!doctype html>
   .shade { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(11,17,24,0.95) 0%, rgba(11,17,24,0.72) 45%, rgba(11,17,24,0.25) 80%); }
   .text { position: absolute; left: 64px; bottom: 64px; color: #f5efe4; }
   .eyebrow { font-family: 'Courier New', monospace; font-size: 20px; letter-spacing: 6px; color: #eac791; margin-bottom: 14px; }
-  h1 { font-size: 84px; line-height: 1.02; font-weight: 700; }
+  h1 { font-size: 72px; line-height: 1.02; font-weight: 700; }
   .sub { font-style: italic; font-size: 38px; color: #eac791; margin-top: 10px; }
   .scope { font-family: 'Trebuchet MS', 'Segoe UI', sans-serif; font-size: 21px; color: #b5c2ce; margin-top: 14px; }
   .credit { position: absolute; right: 30px; bottom: 27px; font-family: 'Courier New', monospace; font-size: 13px; color: #b5c2ce; }
@@ -27,9 +27,9 @@ const TEMPLATE = `<!doctype html>
     <div class="shade"></div>
     <div class="bezel"></div>
     <div class="text">
-      <div class="eyebrow">AN INTERACTIVE DOCUMENTARY</div>
-      <h1>HUMANITY, 2026</h1>
-      <div class="sub">What became possible</div>
+      <div class="eyebrow">HUMANITY, 2026 / LETTER TO 2126</div>
+      <h1>What would you carry<br>into the next century?</h1>
+      <div class="sub">Three moments. One line.</div>
       <div class="scope">1 January\u20136 December 2026</div>
     </div>
     <div class="credit">Earthset, 6 April 2026 \u00b7 NASA / Artemis II crew</div>

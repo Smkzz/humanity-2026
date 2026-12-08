@@ -98,7 +98,7 @@ test('bring-your-own-year end to end: template, errors, four screens, artifacts,
   await navLink.focus();
   await navLink.press('Enter');
   await expect(page).toHaveURL(/#\/bring/);
-  await expect(page.locator('h1')).toHaveText('Bring your own year');
+  await expect(page.locator('h1')).toHaveText('A year only you could tell.');
 
   // the template downloads as .json and parses through the real contract
   const tplDownloadPromise = page.waitForEvent('download');
@@ -120,7 +120,7 @@ test('bring-your-own-year end to end: template, errors, four screens, artifacts,
   await expect(alert).toContainText('128 KiB');
   await expect(alert).toBeFocused();
   fs.unlinkSync(bigPath);
-  await expect(page.locator('h1')).toHaveText('Bring your own year');
+  await expect(page.locator('h1')).toHaveText('A year only you could tell.');
 
   // non-UTF-8 bytes are rejected with the encoding error and no screen change
   await page.locator('input[type=file]').setInputFiles({
@@ -130,7 +130,7 @@ test('bring-your-own-year end to end: template, errors, four screens, artifacts,
   });
   await page.getByRole('button', { name: 'Import my year' }).click();
   await expect(page.getByRole('alert')).toContainText('UTF-8');
-  await expect(page.locator('h1')).toHaveText('Bring your own year');
+  await expect(page.locator('h1')).toHaveText('A year only you could tell.');
 
   // valid file: 4 out-of-order same-year events incl. leap day, one https source
   const yearFile = {
@@ -221,7 +221,7 @@ test('bring-your-own-year end to end: template, errors, four screens, artifacts,
   // leaving the mode and reloading restores the blank import state — nothing persisted
   await page.goto('/#/year');
   await page.goto('/#/bring');
-  await expect(page.locator('h1')).toHaveText('Bring your own year');
+  await expect(page.locator('h1')).toHaveText('A year only you could tell.');
   const stored = await page.evaluate(() => {
     const out: string[] = [];
     try { for (let i = 0; i < localStorage.length; i++) out.push(localStorage.key(i) ?? ''); } catch { /* blocked ok */ }
@@ -264,7 +264,7 @@ test('related moments disclosure: collapsed by default, keyboard, focus, evidenc
   const context = await browser.newContext({ channel: 'msedge', reducedMotion: 'reduce', baseURL });
   const page = await context.newPage();
   await page.goto('/');
-  await page.getByRole('link', { name: 'Begin the journey' }).click();
+  await page.getByRole('link', { name: 'Begin your letter to 2126' }).click();
   await expect(page.locator('.journey h1')).toBeVisible();
 
   const details = page.locator('details.related').first();

@@ -80,5 +80,5 @@ export type CapsuleRecord = {
   contentVersion: string;
   eventIds: readonly [string, string, string];
   hopeId: string | null;
-  layoutVersion: 1;
+  layoutVersion: 1 | 2;
 };

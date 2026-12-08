@@ -1,72 +1,54 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>HUMANITY, 2026 — Demo video</title>
-    <meta name="description" content="A recorded walkthrough of the HUMANITY, 2026 interactive documentary edition." />
-    <style>
-      :root {
-        --ink: #0b1118; --panel: #141e28; --paper: #f5efe4; --muted: #b5c2ce;
-        --blue: #a1d1e8; --amber: #eac791; --hair: #354450;
-      }
-      * { box-sizing: border-box; }
-      body {
-        margin: 0; background: var(--ink); color: var(--paper);
-        font-family: 'Trebuchet MS', 'Segoe UI', sans-serif; line-height: 1.6;
-      }
-      main { max-width: 52rem; margin: 0 auto; padding: 2.5rem 1.4rem; }
-      h1 { font-family: Georgia, 'Times New Roman', serif; }
-      .eyebrow {
-        font-family: 'Courier New', monospace; font-size: 0.72rem;
-        letter-spacing: 0.22em; text-transform: uppercase; color: var(--amber);
-      }
-      video {
-        width: 100%; height: auto; border: 1px solid var(--hair);
-        border-radius: 4px; background: #000; margin: 1.2rem 0;
-      }
-      a { color: var(--blue); }
-      .transcript {
-        margin-top: 2rem; padding: 1.2rem 1.4rem; border: 1px solid var(--hair);
-        border-radius: 4px; background: var(--panel); font-size: 0.95rem;
-      }
-      .transcript h2 { font-family: Georgia, 'Times New Roman', serif; font-size: 1.2rem; }
-      .transcript li { margin: 0.35rem 0; color: var(--muted); }
-      .transcript span { color: var(--amber); font-family: 'Courier New', monospace; font-size: 0.8rem; }
-      .back { display: inline-block; margin-top: 1.6rem; }
-    </style>
-  </head>
-  <body>
-    <main>
-      <p class="eyebrow">HUMANITY, 2026 · Edition 01</p>
-      <h1>Demo walkthrough</h1>
-      <p>
-        A recorded pass through the interactive documentary: the opening, a chapter with its dated evidence,
-        composing a letter to 2126 and reproducing it from its versioned share link, then the bring-your-own-year
-        import — downloading the JSON template, importing the file locally, walking the three moments and
-        downloading the actual year card. The imported entries are the illustrative template examples; the file
-        never leaves the browser. Recorded on a local build of the same edition; sound is muted by design.
-      </p>
-      <video src="demo.mp4" poster="project-screenshot.jpg" controls preload="metadata" playsinline>
-        <track kind="captions" srclang="en" label="English" src="demo.vtt" />
-      </video>
-      <section class="transcript" aria-label="Transcript">
-        <h2>Transcript</h2>
-        <ol>
-          <li><span>0:00</span> 24 documented moments from 1 January to 6 December 2026.</li>
-          <li><span>0:06</span> Start with NASA’s Earthset and the crewed lunar flyby.</li>
-          <li><span>0:12</span> An investigational speech study with one participant. Open the dated evidence.</li>
-          <li><span>0:21</span> Carry three curated moments into a letter to 2126.</li>
-          <li><span>0:33</span> A versioned link reproduces the letter. No live model.</li>
-          <li><span>0:38</span> Bring your own year: download the JSON template and choose your edited file.</li>
-          <li><span>0:46</span> The demo uses illustrative template entries. The file stays in the browser.</li>
-          <li><span>0:50</span> See the first, middle and last dated moments, then reveal your year card.</li>
-          <li><span>0:58</span> Download PNG or text. Imported years are not independently verified and do not have share links.</li>
-          <li><span>1:06</span> The actual downloaded PNG from the illustrative template. Imported events are not independently verified.</li>
-        </ol>
-        <p>Captions are also burned into the picture and provided as a WebVTT track.</p>
-      </section>
-      <a class="back" href="./">← Open the documentary itself</a>
-    </main>
-  </body>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HUMANITY, 2026 — demo</title>
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<style>
+  body { margin: 0; background: #0b1118; color: #f5efe4; font-family: Georgia, 'Times New Roman', serif; }
+  main { max-width: 46rem; margin: 0 auto; padding: 3rem 1.25rem 4rem; }
+  h1 { font-size: 2rem; line-height: 1.15; }
+  .lede { color: #b5c2ce; font-size: 1.05rem; line-height: 1.55; }
+  video { width: 100%; height: auto; margin: 1.5rem 0 0.5rem; background: #000; }
+  .note { font-family: 'Segoe UI', sans-serif; font-size: 0.85rem; color: #b5c2ce; }
+  h2 { font-size: 1.15rem; margin-top: 2.5rem; color: #eac791; font-family: 'Courier New', monospace; letter-spacing: 0.12em; text-transform: uppercase; }
+  ol.transcript { list-style: none; padding: 0; }
+  ol.transcript li { display: flex; gap: 1rem; padding: 0.5rem 0; border-bottom: 1px solid rgba(245,239,228,0.12); line-height: 1.45; }
+  ol.transcript time { font-family: 'Courier New', monospace; color: #eac791; flex: 0 0 3rem; }
+  a { color: #eac791; }
+</style>
+</head>
+<body>
+<main>
+  <h1>HUMANITY, 2026 — a letter to 2126, in eighty seconds</h1>
+  <p class="lede">A screen recording of the real site: three moments carried from 2026, one personal line written locally, and a portrait letter saved as an image. No audio. Everything shown happens in the browser; nothing typed is sent anywhere.</p>
+  <video controls playsinline preload="metadata" src="demo.mp4" poster="project-screenshot.jpg">
+    <track kind="captions" src="demo.vtt" srclang="en" label="English captions">
+  </video>
+  <p class="note">Captions are in the picture, with an optional text track and a transcript.</p>
+  <h2>Transcript</h2>
+  <ol class="transcript">
+    <li><time>0:00</time><span>The opening question, over NASA’s Earthset photograph taken by the Artemis II crew.</span></li>
+    <li><time>0:06</time><span>Carrying Earthset forward — the first of three moments.</span></li>
+    <li><time>0:13</time><span>Casey Harrell’s own words, quoted exactly as he wrote them with the interface in June 2026. A 2026 study of one participant using an investigational interface.</span></li>
+    <li><time>0:26</time><span>ESA’s Milky Way reconstruction, informed by Gaia data — a scientific visualization, not a photograph.</span></li>
+    <li><time>0:33</time><span>Three moments fit — swapping one in means choosing what to let go.</span></li>
+    <li><time>0:40</time><span>The closing question and the capsule: three moments, waiting for a line.</span></li>
+    <li><time>0:44</time><span>Adding a personal line. It never leaves this page unless the reader chooses to share a file.</span></li>
+    <li><time>0:51</time><span>The finished portrait letter — composed locally, downloadable as an image.</span></li>
+    <li><time>1:03</time><span>Bring your own year: download the JSON template, import it locally, and choose three highlights. The entries shown are illustrative.</span></li>
+    <li><time>1:12</time><span>Three moments. One personal line. A century between them.</span></li>
+  </ol>
+  <h2>Credits</h2>
+  <p class="note">
+    <a href="https://www.nasa.gov/image-article/earthset/">Earthset</a>: NASA / Artemis II crew.
+    <a href="https://www.esa.int/media/about-us/directorates/science/gaia/the-milky-way-galaxy-and-its-neighbours-face-on">The Milky Way galaxy and its neighbours</a>:
+    ESA/Gaia/DPAC; visualization by Stefan Payne-Wardenaar, resized and re-encoded under
+    <a href="https://creativecommons.org/licenses/by-sa/3.0/igo/">CC BY-SA 3.0 IGO</a>.
+    Casey Harrell's words are from <a href="https://communities.springernature.com/posts/living-life-through-a-brain-computer-interface-223d2ee9-5491-4929-91cf-306d6429eeab">his account with Nicholas Card</a>.
+  </p>
+  <p><a href="./">Return to the documentary</a> · <a href="demo.mp4">Direct MP4</a></p>
+</main>
+</body>
 </html>

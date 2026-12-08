@@ -91,10 +91,10 @@ button {
   position: sticky;
   top: 0;
   z-index: 10;
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  grid-template-areas: 'brand nav actions';
   align-items: center;
-  justify-content: space-between;
   gap: 0.5rem 1.5rem;
   padding: 0.7rem 1.4rem;
   background: rgba(11, 17, 24, 0.92);
@@ -103,6 +103,7 @@ button {
 }
 
 .brand {
+  grid-area: brand;
   display: flex;
   align-items: center;
   gap: 0.6rem;
@@ -120,13 +121,53 @@ button {
 }
 
 .mastnav {
+  grid-area: nav;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
+  justify-content: flex-end;
   gap: 0.4rem 1.2rem;
   font-family: var(--mono);
   font-size: 0.78rem;
   letter-spacing: 0.14em;
+}
+
+.mast-actions {
+  grid-area: actions;
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+}
+
+.mast-capsule {
+  color: var(--muted);
+  text-decoration: none;
+  font-family: var(--mono);
+  font-size: 0.78rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  padding: 0.3rem 0;
+}
+
+.mast-capsule:hover {
+  color: var(--paper);
+}
+
+.mast-capsule-mobile {
+  display: none;
+}
+
+.mast-menu {
+  display: none;
+  background: none;
+  border: 1px solid var(--hair);
+  border-radius: 999px;
+  color: var(--paper);
+  font-family: var(--mono);
+  font-size: 0.78rem;
+  letter-spacing: 0.12em;
+  padding: 0.45rem 1rem;
+  cursor: pointer;
 }
 
 .mastnav a {
@@ -168,7 +209,7 @@ main:focus {
 .hero-stage {
   position: relative;
   height: 65vh;
-  min-height: 420px;
+  min-height: 660px;
   overflow: hidden;
   border-bottom: 1px solid var(--hair);
 }
@@ -204,7 +245,7 @@ main:focus {
   z-index: 2;
   left: clamp(1rem, 5vw, 4.5rem);
   bottom: clamp(1rem, 6vh, 3.5rem);
-  max-width: 34rem;
+  max-width: 90%;
 }
 
 .hero-title {
@@ -919,20 +960,6 @@ dialog.evidence::backdrop {
   background: var(--amber);
 }
 
-.closing-earth {
-  margin: 2rem 0;
-  border: 1px solid var(--hair);
-  border-radius: 4px;
-  overflow: hidden;
-}
-
-.closing-earth figcaption {
-  padding: 0.7rem 1rem;
-  font-size: 0.85rem;
-  color: var(--muted);
-  border-top: 1px solid var(--hair);
-}
-
 .read-steps {
   padding-left: 1.4rem;
   color: var(--muted);
@@ -1110,6 +1137,134 @@ dialog.evidence::backdrop {
   }
 }
 
+
+/* mobile masthead: one collapsed row, menu reveals the nav below */
+@media (max-width: 900px) {
+  .masthead {
+    grid-template-columns: 1fr auto;
+    grid-template-areas: 'brand actions' 'nav nav';
+    gap: 0 1rem;
+    min-height: 56px;
+    padding: 0.45rem 1rem;
+  }
+
+  .mastnav {
+    justify-content: flex-start;
+    gap: 0.2rem 1.3rem;
+    padding: 0.45rem 0 0.35rem;
+  }
+
+  .mastnav a, .mastnav .sound-toggle {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+
+  .mastnav[data-open='false'] {
+    display: none;
+  }
+
+  .mast-menu {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+
+  .mast-capsule {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.24em;
+    min-height: 44px;
+  }
+
+  .mast-capsule-label {
+    display: none;
+  }
+
+  .mast-capsule-mobile {
+    display: inline;
+  }
+
+  .brand {
+    font-size: 0.85rem;
+    white-space: nowrap;
+  }
+
+  .brand .orbital {
+    width: 24px;
+    height: 24px;
+  }
+}
+
+/* very narrow phones: tighten the single header row so nothing clips */
+@media (max-width: 360px) {
+  .masthead {
+    padding: 0.45rem 0.6rem;
+    gap: 0 0.5rem;
+  }
+
+  .mast-actions {
+    gap: 0.45rem;
+  }
+
+  .mast-capsule {
+    font-size: 0.7rem;
+    letter-spacing: 0.08em;
+  }
+
+  .mast-menu {
+    font-size: 0.7rem;
+    padding: 0.45rem 0.7rem;
+  }
+}
+
+@media (min-width: 901px) {
+  .mast-menu {
+    display: none;
+  }
+}
+
+/* mobile hero: uncropped modest photo, question and CTA before first scroll */
+@media (max-width: 640px) {
+  .hero-img, .hero-fallback {
+    height: clamp(164px, 44vw, 200px);
+    min-height: 0;
+  }
+
+  .hero-text {
+    padding: 1.1rem 1.2rem 1.6rem;
+  }
+
+  .hero-title {
+    max-width: none;
+    font-size: clamp(2.15rem, 9.9vw, 2.8rem);
+    line-height: 1.04;
+  }
+
+  .hero-sub {
+    font-size: 1.08rem;
+    line-height: 1.5;
+  }
+
+  .hero-text {
+    max-width: none;
+  }
+
+  .hero-cta .btn {
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    text-align: center;
+    padding: 0.7rem 1rem;
+  }
+
+  .hero-scope {
+    margin-bottom: 0.7rem;
+  }
+}
+
 /* bring-your-own-year + related disclosure (final pass) */
 .bring-page { width: min(calc(100% - 2rem), 44rem); margin: 2rem auto 3rem; }
 .bring-link { margin-top: 0.8rem; font-size: 0.95rem; color: #b5c2ce; }
@@ -1140,3 +1295,309 @@ details.related > summary { cursor: pointer; padding: 0.8rem 0.9rem; border: 1px
 details.related > summary:focus-visible { outline: 2px solid #eac791; outline-offset: 2px; }
 details.related .related-count { color: #b5c2ce; }
 details.related .related-grid { margin-top: 1rem; }
+
+/* letter-to-2126 sprint core */
+.hero-title { font-size: clamp(3rem, 7.2vw, 5.1rem); max-width: 15ch; line-height: 1.04; }
+.hero-sub { font-style: normal; max-width: 34rem; }
+@media (max-width: 480px) {
+  .hero-title { font-size: clamp(2.4rem, 11vw, 3rem); }
+}
+.portrait-frame { margin: 1.2rem 0; }
+.portrait-frame img {
+  width: min(100%, 32rem); height: auto; display: block;
+  border: 1px solid var(--hair, #354450); border-radius: 4px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .portrait-frame img { animation: portrait-reveal 300ms ease-out; }
+  @keyframes portrait-reveal {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+}
+.personal-line-block { margin: 1.4rem 0; max-width: 44rem; }
+.personal-line-block label { display: block; font-family: Georgia, 'Times New Roman', serif; font-size: 1.15rem; margin-bottom: 0.5rem; }
+.personal-line-block textarea {
+  width: 100%; box-sizing: border-box; background: #141e28; color: #f5efe4;
+  border: 1px solid #354450; border-radius: 4px; padding: 0.7rem 0.8rem;
+  font-family: 'Trebuchet MS', 'Segoe UI', sans-serif; font-size: 1rem; line-height: 1.5;
+  resize: vertical;
+}
+.personal-line-block textarea:focus-visible { outline: 2px solid #eac791; outline-offset: 2px; }
+.personal-line-meta { font-size: 0.85rem; margin-top: 0.4rem; }
+.share-note { font-size: 0.88rem; }
+.letter-sources-details { margin: 1.2rem 0; border: 1px solid #354450; border-radius: 6px; padding: 0.6rem 1rem; }
+.letter-sources-details summary { cursor: pointer; padding: 0.5rem; color: #eac791; }
+.letter-sources-details summary:focus-visible { outline: 2px solid #eac791; outline-offset: 2px; }
+.historical-note { font-size: 0.9rem; border-left: 3px solid #eac791; padding-left: 0.8rem; }
+.closing-picks { font-family: Georgia, 'Times New Roman', serif; font-size: 1.3rem; line-height: 1.9; }
+.closing-question { font-family: Georgia, 'Times New Roman', serif; font-size: 1.2rem; margin: 1.4rem 0; }
+.swap-dialog {
+  background: #141e28; color: #f5efe4; border: 1px solid #eac791; border-radius: 8px;
+  padding: 1.6rem 1.8rem; max-width: min(92vw, 30rem);
+}
+.swap-dialog::backdrop { background: rgba(4, 8, 12, 0.72); }
+.swap-dialog h2 { font-family: Georgia, 'Times New Roman', serif; margin-top: 0; }
+.swap-choices { display: flex; flex-direction: column; gap: 0.6rem; margin-top: 1rem; }
+.swap-choices .btn { text-align: left; }
+
+/* chapter pacing: each chapter arranges story, plate and lead in its own order */
+.chapter-story {
+  max-width: 44rem;
+}
+
+.chapter-plate {
+  margin: 1.6rem 0;
+}
+
+.journey--home .chapter {
+  max-width: 72rem;
+}
+
+.journey--home .chapter-story,
+.journey--home .lead-moment,
+.journey--home .scale-inspect,
+.journey--home .chapter > .eyebrow,
+.journey--home .chapter > h1,
+.journey--home .related,
+.journey--home .chapter-nav {
+  max-width: 44rem;
+}
+
+.journey--home .scene-figure {
+  margin: 0 0 2rem;
+}
+
+.journey--home .earth-photo {
+  width: 100%;
+  max-height: 470px;
+  object-fit: contain;
+  background: #060a10;
+}
+
+.journey--larger-map .chapter {
+  max-width: 72rem;
+}
+
+.journey--larger-map .chapter-story,
+.journey--larger-map .lead-moment,
+.journey--larger-map .scale-inspect,
+.journey--larger-map .chapter > .eyebrow,
+.journey--larger-map .chapter > h1,
+.journey--larger-map .related,
+.journey--larger-map .chapter-nav {
+  max-width: 44rem;
+}
+
+.gaia-visual {
+  background: #060a10;
+}
+
+.gaia-plate-label {
+  display: block;
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.18em;
+  color: var(--amber);
+  padding: 0.55rem 0.9rem 0;
+}
+
+.gaia-photo {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.gaia-fallback {
+  padding: 3rem 1rem;
+  color: var(--muted);
+  text-align: center;
+}
+
+.casey-quote {
+  margin: 2.2rem 0;
+  padding: 0 0 0 1.4rem;
+  border-left: 2px solid var(--amber);
+  max-width: 34rem;
+}
+
+.casey-quote blockquote {
+  margin: 0;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: clamp(1.5rem, 2.6vw, 2rem);
+  line-height: 1.35;
+  color: var(--paper);
+}
+
+.casey-quote figcaption {
+  margin-top: 0.8rem;
+  font-size: 0.88rem;
+  color: var(--muted);
+}
+
+.casey-quote figcaption a {
+  color: var(--blue);
+}
+
+.journey--inherited-question .scale-inspect {
+  border-left: 2px solid var(--amber);
+  padding-left: 1.2rem;
+}
+
+.journey--what-reaches-people .scale-inspect {
+  border-top: 1px solid var(--hair);
+  border-bottom: 1px solid var(--hair);
+  padding: 1rem 0;
+}
+
+.journey--what-reaches-people .scale-inspect::before {
+  content: 'DELIVERY RECORD';
+  display: block;
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.22em;
+  color: var(--muted);
+  margin-bottom: 0.7rem;
+}
+
+.whale-milestones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  list-style: none;
+  padding: 0;
+  margin: 0 0 1rem;
+}
+
+.whale-milestones button {
+  background: none;
+  border: 1px solid var(--hair);
+  border-radius: 999px;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 0.78rem;
+  letter-spacing: 0.1em;
+  min-height: 44px;
+  padding: 0.4rem 1.1rem;
+  cursor: pointer;
+}
+
+.whale-milestones button[aria-current='step'] {
+  color: var(--ink);
+  background: var(--amber);
+  border-color: var(--amber);
+}
+
+/* capsule: compact picks and preset hope disclosure */
+.draft-slots.complete {
+  border-top: 1px solid var(--hair);
+}
+
+.draft-slots.complete .capsule-item.compact-pick {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem 1rem;
+  padding: 0.55rem 0;
+  border-bottom: 1px solid var(--hair);
+  list-style-position: inside;
+  background: none;
+  border-left: none;
+  border-right: none;
+  border-top: none;
+  border-radius: 0;
+}
+
+.draft-slots.complete .capsule-item.compact-pick h3 {
+  margin: 0;
+  font-size: 1.05rem;
+  flex: 1 1 14rem;
+}
+
+.draft-slots.complete .capsule-item.compact-pick .card-actions {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.draft-slots.complete .capsule-item.compact-pick .card-actions button {
+  min-height: 44px;
+}
+
+.preset-hope {
+  margin: 1.2rem 0;
+}
+
+.preset-hope summary {
+  cursor: pointer;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  color: var(--paper);
+}
+
+.preset-hope-current {
+  color: var(--amber);
+}
+
+.preset-hope .hope-picker {
+  border: none;
+  padding: 0.4rem 0 0.4rem 1.2rem;
+  margin: 0;
+}
+
+/* import picker */
+.text-button {
+  background: none;
+  border: none;
+  padding: 0;
+  color: var(--blue);
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+  min-height: 0;
+}
+
+.picker-list {
+  border: none;
+  padding: 0;
+  margin: 0 0 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  max-height: 22rem;
+  overflow-y: auto;
+}
+
+.picker-list legend {
+  font-family: var(--mono);
+  font-size: 0.78rem;
+  letter-spacing: 0.14em;
+  color: var(--muted);
+  margin-bottom: 0.5rem;
+}
+
+.picker-row {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 44px;
+  padding: 0.2rem 0.4rem;
+  border-bottom: 1px solid var(--hair);
+  cursor: pointer;
+}
+
+.picker-row.disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.picker-row input {
+  width: 1.2rem;
+  height: 1.2rem;
+}
+
+.picker-row time {
+  font-family: var(--mono);
+  font-size: 0.8rem;
+  color: var(--muted);
+}

@@ -1,6 +1,7 @@
 import type { CapsuleRecord } from './contracts';
 import { HOPES } from './capsuleModel';
-import { conciseDateBasis, momentById, niceDate } from './content';
+import { niceDate } from './content';
+import { legacyMoments } from './legacyCapsuleEdition';
 
 function wrapLines(ctx: CanvasRenderingContext2D, text: string, maxWidth: number): string[] {
   const words = text.split(/\s+/).filter(Boolean);
@@ -57,7 +58,10 @@ export async function makeCapsulePng(r: CapsuleRecord, projectUrl: string): Prom
 
   // Three rows
   r.eventIds.forEach((id, i) => {
-    const m = momentById.get(id);
+    const frozen = legacyMoments[id];
+    const m = frozen
+      ? { title: frozen.title, short: frozen.short, displayDate: frozen.displayDate, basis: frozen.dateBasis }
+      : null;
     const y = 192 + i * 102;
     ctx.strokeStyle = '#354450';
     ctx.lineWidth = 1;
@@ -72,7 +76,7 @@ export async function makeCapsulePng(r: CapsuleRecord, projectUrl: string): Prom
       ctx.fillText(`${i + 1} · ${niceDate(m.displayDate)}`, 64, y + 22, 223);
       ctx.fillStyle = '#eac791';
       ctx.font = body(18);
-      ctx.fillText(conciseDateBasis(m.dateReason), 64, y + 52, 226);
+      ctx.fillText(m.basis, 64, y + 52, 226);
     }
 
     ctx.fillStyle = '#f5efe4';

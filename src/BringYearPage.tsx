@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { MAX_BYTES, MAX_EVENTS, importedText, parseImportedYear, spotlight } from './bringYear';
+import { MAX_BYTES, MAX_EVENTS, importedText, parseImportedYear, spotlight, spotlightIndices } from './bringYear';
 import type { ImportedYear } from './bringYear';
 import { niceDate } from './content';
 import { downloadBlob } from './download';
@@ -12,25 +12,40 @@ const POSITION_WHY = [
   'This is the last event in your file, ordered by date.',
 ];
 
+const CUSTOM_WHY = [
+  'The first of your three choices, in date order.',
+  'The second of your three choices, in date order.',
+  'The third of your three choices, in date order.',
+];
+
 export default function BringYear() {
   const [year, setYear] = useState<ImportedYear | null>(null);
   const [step, setStep] = useState(0);
   const [error, setError] = useState('');
   const [status, setStatus] = useState('');
   const [busy, setBusy] = useState(false);
+  const [highlights, setHighlights] = useState<readonly [number, number, number] | null>(null);
+  const [draft, setDraft] = useState<number[] | null>(null);
+  const pickerTrigger = useRef<HTMLButtonElement>(null);
+  const restoreFocus = useRef(false);
   const heading = useRef<HTMLHeadingElement>(null);
   const errorRef = useRef<HTMLParagraphElement>(null);
   const mounted = useRef(false);
 
   // move focus to the screen heading whenever the screen changes after import;
-  // never on the initial mount
+  // never on the initial mount or on each checkbox toggle
   useEffect(() => {
     if (!mounted.current) {
       mounted.current = true;
       return;
     }
+    if (restoreFocus.current) {
+      restoreFocus.current = false;
+      pickerTrigger.current?.focus();
+      return;
+    }
     heading.current?.focus();
-  }, [step, year]);
+  }, [step, year, draft !== null]);
 
   const onFile = async (input: HTMLInputElement) => {
     const file = input.files?.[0];
@@ -52,6 +67,8 @@ export default function BringYear() {
       const parsed = parseImportedYear(text);
       setYear(parsed);
       setStep(0);
+      setHighlights(null);
+      setDraft(null);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'The file could not be read.');
       input.value = '';
@@ -69,7 +86,27 @@ export default function BringYear() {
     setStep(0);
     setError('');
     setStatus('');
+    setHighlights(null);
+    setDraft(null);
     heading.current?.focus();
+  };
+
+  const openPicker = () => {
+    if (!year) return;
+    setDraft([...(highlights ?? spotlightIndices(year.events.length))]);
+  };
+
+  const cancelPicker = () => {
+    restoreFocus.current = true;
+    setDraft(null);
+  };
+
+  const commitPicker = () => {
+    if (!draft || draft.length !== 3) return;
+    const sorted = [...draft].sort((a, b) => a - b) as [number, number, number];
+    setHighlights(sorted);
+    setDraft(null);
+    setStep(0);
   };
 
   const onText = () => {
@@ -88,7 +125,7 @@ export default function BringYear() {
     setError('');
     try {
       const { makeYearPng } = await import('./exportYearCard');
-      const blob = await makeYearPng(year);
+      const blob = await makeYearPng(year, highlights ?? undefined);
       downloadBlob(blob, 'my-year.png');
       setStatus('Image download started. Review the file before sharing — it may contain private details.');
     } catch (err) {
@@ -98,20 +135,20 @@ export default function BringYear() {
     }
   };
 
-  const spots = year ? spotlight(year.events) : null;
+  const spots = year ? spotlight(year.events, highlights ?? spotlightIndices(year.events.length)) : null;
 
   return (
     <div className="bring-page" aria-busy={busy || undefined}>
       {!year && (
         <section className="bring-import">
-          <p className="eyebrow">USER SUPPLIED · NOT INDEPENDENTLY VERIFIED</p>
+          <p className="eyebrow">BRING YOUR OWN YEAR · USER SUPPLIED · NOT INDEPENDENTLY VERIFIED</p>
           <h1 ref={heading} tabIndex={-1}>
-            Bring your own year
+            A year only you could tell.
           </h1>
           <p>
-            This page reads a small JSON file of moments from your year — no one else's data, nothing you do not
-            have the right to use. The file is parsed in your browser and stays in this page's memory. It is never
-            uploaded, never stored, and never put into a link. Leaving this page or reloading clears it.
+            Bring your moments, choose what matters, and leave with a card. Download the template or use your own
+            JSON file. The file is parsed in your browser and stays in this page's memory. It is never uploaded,
+            never stored, and never put into a link. Leaving this page or reloading clears it.
           </p>
           <p>
             There is no shareable link for what you import. If you want to pass it on, download the card or text and
@@ -165,14 +202,14 @@ export default function BringYear() {
         </section>
       )}
 
-      {year && spots && step < 3 && (
+      {year && spots && draft === null && step < 3 && (
         <section className="bring-moment">
           <p className="eyebrow">USER SUPPLIED · NOT INDEPENDENTLY VERIFIED</p>
           <p className="eyebrow">{`0${step + 1} / 04`}</p>
           <h1 ref={heading} tabIndex={-1}>
             {STEP_TITLES[step]}
           </h1>
-          <p className="muted">{POSITION_WHY[step]}</p>
+          <p className="muted">{highlights ? CUSTOM_WHY[step] : POSITION_WHY[step]}</p>
           <article className="bring-spotlight">
             <p className="eyebrow">
               <time dateTime={spots[step].date}>{niceDate(spots[step].date)}</time>
@@ -196,6 +233,13 @@ export default function BringYear() {
             </time>
             .
           </p>
+          <p className="muted">
+            By default you get the first, a middle, and the last event.{' '}
+            <button type="button" className="text-button" ref={pickerTrigger} onClick={openPicker}>
+              Choose my three
+            </button>{' '}
+            any time.
+          </p>
           <div className="hero-cta">
             {step > 0 && (
               <button type="button" className="btn secondary" onClick={() => setStep(step - 1)}>
@@ -216,7 +260,7 @@ export default function BringYear() {
         </section>
       )}
 
-      {year && spots && step === 3 && (
+      {year && spots && draft === null && step === 3 && (
         <section className="bring-card">
           <p className="eyebrow">USER SUPPLIED · NOT INDEPENDENTLY VERIFIED</p>
           <p className="eyebrow">04 / 04</p>
@@ -240,6 +284,13 @@ export default function BringYear() {
             carries the three moments above. Review either one for private details before sharing — nothing here is
             uploaded or linked automatically.
           </p>
+          <p className="muted">
+            By default you get the first, a middle, and the last event.{' '}
+            <button type="button" className="text-button" ref={pickerTrigger} onClick={openPicker} disabled={busy}>
+              Choose my three
+            </button>{' '}
+            any time.
+          </p>
           <div className="hero-cta">
             <button type="button" className="btn primary" onClick={onText} disabled={busy}>
               Download text
@@ -257,6 +308,50 @@ export default function BringYear() {
             </p>
           )}
           {status && <p className="muted" role="status">{status}</p>}
+        </section>
+      )}
+
+      {year && draft !== null && (
+        <section className="bring-picker">
+          <p className="eyebrow">USER SUPPLIED · NOT INDEPENDENTLY VERIFIED</p>
+          <h1 ref={heading} tabIndex={-1}>
+            Choose my three
+          </h1>
+          <p className="muted">
+            By default you get the first, a middle, and the last event. Choose different highlights any time.
+          </p>
+          <fieldset className="picker-list">
+            <legend>Pick three highlights</legend>
+            {year.events.map((e, i) => {
+              const checked = draft.includes(i);
+              const disabled = !checked && draft.length >= 3;
+              return (
+                <label key={i} className={disabled ? 'picker-row disabled' : 'picker-row'}>
+                  <input
+                    type="checkbox"
+                    checked={checked}
+                    disabled={disabled}
+                    onChange={() =>
+                      setDraft((d) => {
+                        if (!d) return d;
+                        return checked ? d.filter((x) => x !== i) : [...d, i];
+                      })
+                    }
+                  />
+                  <time dateTime={e.date}>{e.date}</time> <span>{e.title}</span>
+                </label>
+              );
+            })}
+          </fieldset>
+          {draft.length >= 3 && <p className="muted">Remove one choice to select another.</p>}
+          <div className="hero-cta">
+            <button type="button" className="btn primary" disabled={draft.length !== 3} onClick={commitPicker}>
+              Use these highlights
+            </button>
+            <button type="button" className="btn secondary" onClick={cancelPicker}>
+              Cancel
+            </button>
+          </div>
         </section>
       )}
     </div>

@@ -4,7 +4,7 @@ export type ImportedMoment = { date: string; title: string; description: string;
 export type ImportedYear = { version: 1; events: readonly ImportedMoment[] };
 const plainObject = (x: unknown): x is Record<string, unknown> => x !== null && typeof x === 'object' && !Array.isArray(x);
 function safeText(value: unknown, max: number, field: string): string {
-  if (typeof value !== 'string' || !value.trim() || value.length > max || /[\u0000-\u001f\u007f-\u009f\u202a-\u202e\u2066-\u2069]/.test(value)) throw new Error(`${field} must be a single line of 1–${max} characters.`);
+  if (typeof value !== 'string' || !value.trim() || value.length > max || /[\u0000-\u001f\u007f-\u009f\u061c\u200e\u200f\u2028-\u202e\u2066-\u2069]/.test(value)) throw new Error(`${field} must be a single line of 1–${max} characters.`);
   return value.trim();
 }
 function isoDate(value: unknown): value is string {
@@ -33,8 +33,14 @@ export function parseImportedYear(text: string): ImportedYear {
   if (events.some((e) => e.date.slice(0, 4) !== events[0].date.slice(0, 4))) throw new Error('All events must have dates in the same calendar year.');
   return { version: 1, events: events.sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0)) };
 }
-export function spotlight(events: readonly ImportedMoment[]) {
-  return [events[0], events[Math.floor((events.length - 1) / 2)], events[events.length - 1]] as const;
+export function spotlightIndices(length: number): readonly [number, number, number] {
+  return [0, Math.floor((length - 1) / 2), length - 1];
+}
+export function spotlight(
+  events: readonly ImportedMoment[],
+  indices: readonly [number, number, number] = spotlightIndices(events.length),
+) {
+  return [events[indices[0]], events[indices[1]], events[indices[2]]] as const;
 }
 export function importedText(year: ImportedYear): string {
   return [

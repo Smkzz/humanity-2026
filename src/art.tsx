@@ -45,21 +45,10 @@ function seeded(seed: string): () => number {
   };
 }
 
-function StepStrip({ steps, stepIndex }: { steps: readonly { label: string }[]; stepIndex: number }) {
-  return (
-    <div className="figure-strip" aria-hidden="true">
-      {steps.map((s, i) => (
-        <span key={s.label} className={i === stepIndex ? 'strip-dot active' : 'strip-dot'} />
-      ))}
-    </div>
-  );
-}
-
-function EarthVisual({ scene, stepIndex }: { scene: Scene; stepIndex: number }) {
+function EarthVisual() {
   return (
     <div className="earth-visual">
       <EarthImage className="art earth-photo" />
-      <StepStrip steps={scene.steps} stepIndex={stepIndex} />
     </div>
   );
 }
@@ -145,39 +134,6 @@ function MathArt({ seed, stepIndex, steps }: { seed: string; stepIndex: number; 
   );
 }
 
-function StarsArt({ seed, stepIndex, steps }: { seed: string; stepIndex: number; steps: number }) {
-  const layerCount = Math.min(3, stepIndex + 1);
-  const layers = [0, 1, 2]
-    .slice(0, layerCount)
-    .map((layer) => {
-      const rnd = seeded(`${seed}-${layer}`);
-      const count = [22, 14, 7][layer];
-      const spread = [360, 240, 120][layer];
-      return Array.from({ length: count }, (_, i) => ({
-        x: 400 + (rnd() - 0.5) * spread * 2,
-        y: 210 + (rnd() - 0.5) * spread,
-        r: 0.5 + rnd() * (1 + layer * 0.5),
-        key: `${layer}-${i}`,
-        o: 0.25 + layer * 0.25,
-        layer,
-      }));
-    })
-    .flat();
-  return (
-    <svg viewBox="0 0 800 450" role="img" aria-hidden="true" className="art">
-      <rect width="800" height="450" fill="#0b1118" />
-      {layers.map((s) => (
-        <circle key={s.key} cx={s.x} cy={s.y} r={s.r} fill="#f5efe4" opacity={s.layer === layerCount - 1 ? Math.min(1, s.o + 0.3) : s.o} />
-      ))}
-      <circle cx="400" cy="210" r={360 - layerCount * 120 > 0 ? 120 + (3 - layerCount) * 60 : 120} fill="none" stroke="#a1d1e8" strokeDasharray="3 9" opacity="0.5" />
-      <text x="400" y="420" fill="#b5c2ce" fontSize="12" textAnchor="middle" fontFamily="monospace">
-        three density layers — illustrative sparse field
-      </text>
-      <StepStripSvg steps={steps} stepIndex={stepIndex} />
-    </svg>
-  );
-}
-
 function WhaleArt({ stepIndex, steps }: { stepIndex: number; steps: number }) {
   return (
     <svg viewBox="0 0 800 450" role="img" aria-hidden="true" className="art">
@@ -242,17 +198,41 @@ function AccessArt({ seed, stepIndex, steps }: { seed: string; stepIndex: number
   );
 }
 
+function GaiaVisual({ stepIndex }: { stepIndex: number }) {
+  const [failed, setFailed] = useState(false);
+  const labels = ['01 / FROM INSIDE', '02 / STARS WITH MOTION', '03 / ALL CATALOGUED SOURCES'];
+  return (
+    <div className="gaia-visual">
+      <span className="gaia-plate-label">{labels[Math.min(stepIndex, labels.length - 1)]}</span>
+      {failed ? (
+        <div className="art gaia-fallback" role="img" aria-label="The Milky Way visualization could not be loaded">
+          <p>The Milky Way visualization could not be loaded.</p>
+        </div>
+      ) : (
+        <img
+          src={`${import.meta.env.BASE_URL}gaia-face-on.webp`}
+          width={1440}
+          height={810}
+          className="art gaia-photo"
+          alt="A bright spiral Milky Way seen from above, with two much smaller galaxies to the left. Scientific reconstruction, not a photograph."
+          onError={() => setFailed(true)}
+        />
+      )}
+    </div>
+  );
+}
+
 export function SceneArt({ scene, stepIndex = 0 }: { scene: Scene; stepIndex?: number }) {
   const steps = Math.max(1, scene.steps.length);
   switch (scene.visual) {
     case 'earth':
-      return <EarthVisual scene={scene} stepIndex={stepIndex} />;
+      return <EarthVisual />;
     case 'speech':
       return <SpeechArt seed={scene.id} stepIndex={stepIndex} steps={steps} />;
     case 'math':
       return <MathArt seed={scene.id} stepIndex={stepIndex} steps={steps} />;
     case 'stars':
-      return <StarsArt seed={scene.id} stepIndex={stepIndex} steps={steps} />;
+      return <GaiaVisual stepIndex={stepIndex} />;
     case 'whale':
       return <WhaleArt stepIndex={stepIndex} steps={steps} />;
     case 'access':

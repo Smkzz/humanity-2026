@@ -1,6 +1,6 @@
 # HUMANITY, 2026 — What became possible
 
-An interactive documentary edition: selected moments of discovery, resilience and shared life from 1 January–6 December 2026, each carried by dated, checkable sources. Follow six chapters, browse an atlas of 24 dated moments, and carry three moments forward as a letter to 2126 — exportable as text, a PNG card, or a reproducible versioned link.
+**What would you carry into the next century?** Follow six documentary chapters or explore 24 sourced moments from 1 January to 6 December 2026. Choose three, add an optional line of your own, and keep a portrait card and letter to an imagined reader in 2126. The project does not archive or deliver letters.
 
 [Open the documentary](https://smkzz.github.io/humanity-2026/) · [Bring your own year](https://smkzz.github.io/humanity-2026/#/bring) · [Watch the demo](https://smkzz.github.io/humanity-2026/demo.html)
 
@@ -17,7 +17,7 @@ Open **Bring your own year**, download [the illustrative JSON template](public/m
 | `events[].description` | Required: nonblank, single-line text, at most 240 UTF-16 code units. |
 | `events[].sourceUrl` | Optional: an absolute HTTP or HTTPS URL without credentials, at most 512 UTF-16 code units. Omit the field if unused. |
 
-The file limit is 128 KiB (131,072 bytes). Extra fields are rejected. The journey shows the first, middle (earlier of two when even), and last events after sorting by date. Events on the same date keep their file order. The PNG summarizes those three moments; the text export includes every event, its description, and any source URL.
+The file limit is 128 KiB (131,072 bytes). Extra fields are rejected. Start with the first, middle (earlier of two when even), and last events, or select **Choose my three** to pick different highlights. The journey presents the three in date order, preserving file order for ties. The PNG summarizes those three moments; the text export includes every event, its description, and any source URL.
 
 Imported events are **user supplied, not independently verified**. The file is read locally and kept only in page memory; leaving the mode or refreshing clears it. Imported years do not have reconstructable share links. Review the downloads for private details before sharing them.
 
@@ -39,12 +39,12 @@ The e2e tests use the system Edge browser (no browser download). By default they
 
 - Vite with a relative base (`./`) and hash-based routing (`#/`, `#/journey/<id>`, `#/read`, `#/year`, `#/bring`, `#/capsule`, `#/about`), so the build works from any static subpath, including GitHub Pages project sites.
 - After the first load the app makes **no network requests to data APIs** — there is no backend and no live model. It is not, however, an offline-installed PWA: there is no service worker.
-- Shared capsule links encode only the selected moment IDs, an optional hope, and format/edition versions. The letter is composed locally in the browser from the frozen edition; the same link reproduces the same letter on any host.
-- Optional browser local storage holds your draft picks and hope. Everything works identically if storage is unavailable.
+- **Share these moments** links encode only the three choices, optional preset hope, and versions. The optional personal sentence is held only on the draft page, is excluded from all links, and appears in the downloaded PNG and text. Review the actual preview before choosing to share a file.
+- Optional browser storage holds curated picks and the preset hope. The experience remains usable when storage is unavailable. Personal sentences and imported events are never persisted.
 
 ## Edition policy
 
-The curated edition `2026-12-06-v1` is unchanged. New capsule links use composition version `2026-12-06-v2` in the `edition` parameter for the revised hope sentences. The link format remains `v=1`, and older `edition=2026-12-06-v1` links still export the original letter bytes. Both use the same frozen factual text. Unsupported versions are declined rather than silently reinterpreted.
+The coverage cutoff does not change. Current evidence and narration correct the BCI journal and add source context; historical letters are not silently rewritten. The `2026-12-06-v1` and `-v2` recipes use separately frozen inputs, with their original landscape layout. New `2026-12-06-v3` links use the concise letter and 1080 × 1350 portrait layout. The hash schema stays `v=1`; unsupported versions are declined.
 
 ## Documentation
 
@@ -52,6 +52,7 @@ The curated edition `2026-12-06-v1` is unchanged. New capsule links use composit
 - [CREDITS.md](CREDITS.md) — media, license and production credits
 - [SUBMISSION.md](SUBMISSION.md) — submission writeup, model declaration and rules log
 - [RELEASE.md](RELEASE.md) — release evidence, artifact links and known testing gaps
+- [SPRINT.md](SPRINT.md) — development-window evidence and baseline comparison
 - Repository: https://github.com/Smkzz/humanity-2026
 
 ## Deployment

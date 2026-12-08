@@ -1,6 +1,7 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import type { CapsuleRecord } from './contracts';
-import { HOPES, SUGGESTED, capsuleHash, compose, createCapsule, letterText, parseCapsule } from './capsuleModel';
+import { HOPES, PERSONAL_LIMIT, SUGGESTED, capsuleHash, compose, createCapsule, letterText, limitPersonalLine, parseCapsule } from './capsuleModel';
+import PortraitLetter from './PortraitLetter';
 import { conciseDateBasis, momentById, niceDate } from './content';
 import { downloadBlob } from './download';
 import { VERSION } from './edition';
@@ -178,23 +179,27 @@ export function LetterView({ record }: { record: CapsuleRecord }) {
 function CapsuleItem({
   id,
   readonly = false,
+  compact = false,
   onToggle,
   onOpenEvidence,
 }: {
   id: string;
   readonly?: boolean;
+  compact?: boolean;
   onToggle?: (id: string) => void;
   onOpenEvidence: (id: string) => void;
 }) {
   const m = momentById.get(id);
   if (!m) return null;
   return (
-    <li className="capsule-item">
-      <p className="eyebrow">
-        {m.theme} · <time dateTime={m.displayDate}>{niceDate(m.displayDate)}</time> · {conciseDateBasis(m.dateReason)}
-      </p>
+    <li className={compact ? 'capsule-item compact-pick' : 'capsule-item'}>
+      {!compact && (
+        <p className="eyebrow">
+          {m.theme} · <time dateTime={m.displayDate}>{niceDate(m.displayDate)}</time> · {conciseDateBasis(m.dateReason)}
+        </p>
+      )}
       <h3>{m.title}</h3>
-      <p>{m.short}</p>
+      {!compact && <p>{m.short}</p>}
       <div className="card-actions">
         <button type="button" className="evidence-open" onClick={() => onOpenEvidence(m.id)}>
           Evidence &amp; sources
@@ -229,16 +234,34 @@ export default function Capsule({
 }) {
   const parsed = useMemo(() => parseCapsule(hash), [hash]);
   const [hopeId, setHopeId] = useState<string | null>(loadHope);
-  const [letterOpen, setLetterOpen] = useState(false);
+  const [personalLine, setPersonalLine] = useState('');
+  const [revealedKey, setRevealedKey] = useState<string | null>(null);
 
-  const draftKey = `${ids.join(',')}|${hopeId ?? ''}`;
-  const lastKeyRef = useRef(draftKey);
+  // the draft record is computed unconditionally so hook order never
+  // depends on the link kind
+  const record = useMemo(
+    () => (ids.length === 3 ? createCapsule(ids, hopeId) : null),
+    [ids.join(','), hopeId],
+  );
+
+  // the personal line lives only in this component's memory — never in the
+  // link, storage, or anywhere else — and leaving the draft erases it
   useEffect(() => {
-    if (lastKeyRef.current !== draftKey) {
-      lastKeyRef.current = draftKey;
-      setLetterOpen(false);
+    if (parsed.kind !== 'draft') {
+      setPersonalLine('');
+      setRevealedKey(null);
     }
-  }, [draftKey]);
+  }, [parsed.kind]);
+
+  // editing anything after a reveal hides the stale render: neither text
+  // nor pixels may transiently show a different note
+  const draftKey = `${ids.join(',')}|${hopeId ?? ''}|${personalLine}`;
+  const letterVisible = revealedKey !== null && revealedKey === draftKey && record !== null;
+
+  // stable focus on reveal, no arbitrary timeout
+  useEffect(() => {
+    if (letterVisible) document.getElementById('letter-heading')?.focus();
+  }, [letterVisible]);
 
   const pickHope = (id: string | null) => {
     setHopeId(id);
@@ -266,14 +289,21 @@ export default function Capsule({
   if (parsed.kind === 'shared') {
     const record = parsed.record;
     const hope = HOPES.find((h) => h.id === record.hopeId);
+    const isV3 = record.layoutVersion === 2;
     return (
       <div className="capsule">
         <p className="eyebrow">A shared capsule</p>
         <h1>Three moments carried forward</h1>
         <p>
           This link carries three moments from the 2026 edition{hope ? `, with the hope to ${hope.label}` : ''}. This letter is
-          composed locally in your browser from the frozen edition — nothing was sent anywhere to open it.
+          composed locally in your browser — nothing was sent anywhere to open it.
         </p>
+        {isV3 && (
+          <p className="muted">
+            This link shares choices and an optional preset hope. It does not include a personal message.
+          </p>
+        )}
+        {isV3 && <PortraitLetter record={record} shareUrl={shareUrlFor(record)} copyText={copyText} />}
         <ul className="capsule-list">
           {record.eventIds.map((id) => (
             <CapsuleItem key={id} id={id} readonly onOpenEvidence={openEvidence} />
@@ -284,7 +314,14 @@ export default function Capsule({
             Hope carried with this capsule: <strong>{hope.label}</strong>
           </p>
         )}
-        <LetterView record={record} />
+        {!isV3 && (
+          <>
+            <p className="muted historical-note">
+              This is a historical export. The evidence panels use the current, corrected source labels.
+            </p>
+            <LetterView record={record} />
+          </>
+        )}
         <p>
           <a className="text-link" href="#/capsule">
             Start my own capsule
@@ -295,18 +332,25 @@ export default function Capsule({
   }
 
   // Draft
-  const record = ids.length === 3 ? createCapsule(ids, hopeId) : null;
   const slots: (string | null)[] = [ids[0] ?? null, ids[1] ?? null, ids[2] ?? null];
   const suggestedTitles = SUGGESTED.map((id) => momentById.get(id)?.title ?? id);
+  const full = ids.length === 3;
+  const pickedHope = HOPES.find((h) => h.id === hopeId);
 
   return (
     <div className="capsule">
       <p className="eyebrow">Carry forward</p>
-      <h1>Your capsule</h1>
-      <p>
-        Choose three moments to carry toward 2126. Revisit the <a href="#/year">atlas</a> or the{' '}
-        <a href="#/">journey</a> to add or change your picks — they stay on this device unless you share the link.
-      </p>
+      <h1>{full ? 'You chose these three moments.' : 'Your capsule'}</h1>
+      {full ? (
+        <p>
+          These will go in your letter. You can still change them in the <a href="#/year">atlas</a>.
+        </p>
+      ) : (
+        <p>
+          Choose three moments to carry toward 2126. Revisit the <a href="#/year">atlas</a> or the{' '}
+          <a href="#/">journey</a> to add or change your picks — they stay on this device unless you share the link.
+        </p>
+      )}
 
       {ids.length === 0 && (
         <section className="suggested" aria-label="Suggested trio">
@@ -323,10 +367,10 @@ export default function Capsule({
         </section>
       )}
 
-      <ol className="capsule-list draft-slots">
+      <ol className={full ? 'capsule-list draft-slots complete' : 'capsule-list draft-slots'}>
         {slots.map((id, i) =>
           id ? (
-            <CapsuleItem key={id} id={id} onToggle={toggle} onOpenEvidence={openEvidence} />
+            <CapsuleItem key={id} id={id} compact={full} onToggle={toggle} onOpenEvidence={openEvidence} />
           ) : (
             <li key={`empty-${i}`} className="capsule-item empty-slot">
               <p>Slot {i + 1} — empty. Carry a moment from the atlas or journey to fill it.</p>
@@ -335,34 +379,56 @@ export default function Capsule({
         )}
       </ol>
 
-      <fieldset className="hope-picker">
-        <legend>Is there a hope you would send with them?</legend>
-        <label className="hope-option">
-          <input type="radio" name="hope" checked={hopeId === null} onChange={() => pickHope(null)} />
-          Skip the hope
+      <div className="personal-line-block">
+        <label htmlFor="personal-line">
+          What should someone in 2126 know about why you chose them?
         </label>
-        {HOPES.map((h) => (
-          <label key={h.id} className="hope-option">
-            <input type="radio" name="hope" checked={hopeId === h.id} onChange={() => pickHope(h.id)} />
-            {h.label}
+        <textarea
+          id="personal-line"
+          rows={3}
+          value={personalLine}
+          aria-describedby="personal-line-privacy"
+          onChange={(e) => setPersonalLine(limitPersonalLine(e.target.value))}
+        />
+        <p className="muted personal-line-meta" id="personal-line-privacy">
+          {Array.from(personalLine).length} / {PERSONAL_LIMIT} — Optional. This stays on this page. It appears in
+          your downloaded card and letter, never in the share link.
+        </p>
+      </div>
+
+      <details className="preset-hope">
+        <summary>
+          Choose a preset hope (optional)
+          {pickedHope && <span className="preset-hope-current"> — {pickedHope.label}</span>}
+        </summary>
+        <fieldset className="hope-picker">
+          <legend>Is there a hope you would send with them?</legend>
+          <label className="hope-option">
+            <input type="radio" name="hope" checked={hopeId === null} onChange={() => pickHope(null)} />
+            Skip the hope
           </label>
-        ))}
-      </fieldset>
+          {HOPES.map((h) => (
+            <label key={h.id} className="hope-option">
+              <input type="radio" name="hope" checked={hopeId === h.id} onChange={() => pickHope(h.id)} />
+              {h.label}
+            </label>
+          ))}
+        </fieldset>
+      </details>
 
       <button
         type="button"
         className="btn primary compose-btn"
         disabled={!record}
-        onClick={() => {
-          setLetterOpen(true);
-          window.setTimeout(() => document.getElementById('letter-heading')?.focus(), 50);
-        }}
+        onClick={() => setRevealedKey(draftKey)}
       >
-        Compose letter
+        Reveal my letter
       </button>
       {!record && <p className="empty-note">The letter can be composed once all three slots are filled.</p>}
 
-      {letterOpen && record && <LetterView record={record} />}
+      {letterVisible && record && (
+        <PortraitLetter record={record} personalLine={personalLine} shareUrl={shareUrlFor(record)} copyText={copyText} />
+      )}
     </div>
   );
 }

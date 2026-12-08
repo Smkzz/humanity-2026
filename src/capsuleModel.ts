@@ -1,13 +1,16 @@
 import type { CapsuleRecord, Source } from './contracts';
 import { claimById, momentById, sourceById } from './content';
-import { VERSION, fragments } from './edition';
+import { VERSION } from './edition';
+import { legacyMoments } from './legacyCapsuleEdition';
+import type { LetterSource } from './legacyCapsuleEdition';
+export { SUGGESTED } from './selection';
 
-export const SUGGESTED = ['artemis-ii', 'speech-bci', 'sei-whale'] as const;
-
-// v1 remains the curated content edition; v2 distinguishes the composition
-// edition whose hopes carry full sentences. Schema v=1 format is unchanged.
-export const CURRENT_CAPSULE_VERSION = '2026-12-06-v2';
-export type CapsuleVersion = typeof VERSION | typeof CURRENT_CAPSULE_VERSION;
+// v1 remains the curated content edition; v2 added full hope sentences; v3 is
+// the letter-to-2126 composition. Schema v=1 format is unchanged. Historical
+// editions compose from the frozen snapshot so their bytes never drift.
+export const PREVIOUS_CAPSULE_VERSION = '2026-12-06-v2';
+export const CURRENT_CAPSULE_VERSION = '2026-12-06-v3';
+export type CapsuleVersion = typeof VERSION | typeof PREVIOUS_CAPSULE_VERSION | typeof CURRENT_CAPSULE_VERSION;
 
 export const HOPES = [
   { id: 'reduce-suffering', label: 'reduce preventable suffering', sentence: 'I hope we prevent more of the suffering we know how to avoid.' },
@@ -30,8 +33,9 @@ export function parseCapsule(
   const version = p.get('v'), edition = p.get('edition'), raw = p.get('m'), hope = p.get('h');
   if (!version || !/^[1-9][0-9]*$/.test(version) || !edition || !/^\d{4}-\d{2}-\d{2}-v[1-9][0-9]*$/.test(edition) || !raw)
     return { kind: 'invalid' };
-  if (version !== '1' || (edition !== VERSION && edition !== CURRENT_CAPSULE_VERSION)) return { kind: 'unsupported' };
-  const record = createCapsule(raw.split(','), hope, edition);
+  if (version !== '1' || (edition !== VERSION && edition !== PREVIOUS_CAPSULE_VERSION && edition !== CURRENT_CAPSULE_VERSION))
+    return { kind: 'unsupported' };
+  const record = createCapsule(raw.split(','), hope, edition as CapsuleVersion);
   return record ? { kind: 'shared', record } : { kind: 'invalid' };
 }
 
@@ -41,15 +45,25 @@ export function createCapsule(
   contentVersion: CapsuleVersion = CURRENT_CAPSULE_VERSION,
 ): CapsuleRecord | null {
   const [a, b, c] = ids;
+  const validIds =
+    contentVersion === CURRENT_CAPSULE_VERSION
+      ? ids.every((id) => momentById.has(id))
+      : ids.every((id) => Object.hasOwn(legacyMoments, id));
   if (
     ids.length !== 3 ||
     !a || !b || !c ||
     new Set(ids).size !== 3 ||
-    !ids.every((id) => momentById.has(id)) ||
+    !validIds ||
     (hopeId !== null && !HOPES.some((h) => h.id === hopeId))
   )
     return null;
-  return { schemaVersion: 1, contentVersion, eventIds: [a, b, c], hopeId, layoutVersion: 1 };
+  return {
+    schemaVersion: 1,
+    contentVersion,
+    eventIds: [a, b, c],
+    hopeId,
+    layoutVersion: contentVersion === CURRENT_CAPSULE_VERSION ? 2 : 1,
+  };
 }
 
 export function capsuleHash(r: CapsuleRecord): string {
@@ -57,10 +71,83 @@ export function capsuleHash(r: CapsuleRecord): string {
 }
 
 export type LetterParagraph = { kind: 'text' | 'heading'; text: string };
-export type Composed = { paragraphs: readonly LetterParagraph[]; sources: readonly Source[]; contentVersion: string };
+export type Composed = { paragraphs: readonly LetterParagraph[]; sources: readonly LetterSource[]; contentVersion: string };
 
-// Fixed composition for this frozen edition. Do not paraphrase.
-export function compose(r: CapsuleRecord): Composed {
+export const PERSONAL_LIMIT = 180;
+
+// Strips control/bidi characters, replaces unpaired surrogates, and hard-caps
+// at the code-point limit. Applied on input; whitespace is only collapsed at export time.
+export function limitPersonalLine(value: string): string {
+  return Array.from(
+    value
+      .slice(0, 2 * PERSONAL_LIMIT)
+      .replace(/[\u0000-\u001f\u007f-\u009f\u061c\u200e\u200f\u2028-\u202e\u2066-\u2069]/g, ' ')
+      .replace(/[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/g, '\ufffd'),
+  )
+    .slice(0, PERSONAL_LIMIT)
+    .join('');
+}
+
+export function personalLineForExport(value: string): string {
+  return value.trim().replace(/\s+/g, ' ');
+}
+
+const SPECIAL_TRIO = ['artemis-ii', 'speech-bci', 'sei-whale'];
+
+function composeV3(r: CapsuleRecord, personalLine: string): Composed {
+  const paragraphs: LetterParagraph[] = [
+    { kind: 'text', text: 'Dear reader in 2126,' },
+    {
+      kind: 'text',
+      text: 'I chose three moments from an unfinished year. They do not tell you everything about 2026. They tell you where I stopped to look.',
+    },
+    { kind: 'heading', text: 'What we witnessed' },
+  ];
+  const seen = new Set<string>();
+  const sources: LetterSource[] = [];
+  for (const id of r.eventIds) {
+    const m = momentById.get(id);
+    if (!m) continue;
+    const short =
+      id === 'speech-bci'
+        ? 'Casey Harrell used an investigational speech interface at home. The study followed one participant.'
+        : m.short;
+    paragraphs.push({ kind: 'text', text: short.endsWith('.') ? short : `${short}.` });
+    for (const cid of m.leadClaimIds) {
+      const claim = claimById.get(cid);
+      if (!claim) continue;
+      for (const sid of claim.sourceIds) {
+        if (seen.has(sid)) continue;
+        const source: Source | undefined = sourceById.get(sid);
+        if (!source) continue;
+        seen.add(sid);
+        sources.push({ id: source.id, institution: source.institution, url: source.url });
+      }
+    }
+  }
+  paragraphs.push({
+    kind: 'text',
+    text: SPECIAL_TRIO.every((id) => r.eventIds.includes(id))
+      ? 'How far can we reach, how freely can we speak, and what can we keep alive?'
+      : 'What will you see in these moments that I cannot yet see from here?',
+  });
+  const line = personalLineForExport(personalLine);
+  if (line) {
+    paragraphs.push({ kind: 'heading', text: 'A line from me' });
+    paragraphs.push({ kind: 'text', text: line });
+  }
+  const hope = HOPES.find((h) => h.id === r.hopeId);
+  if (hope) {
+    paragraphs.push({ kind: 'heading', text: 'What I hope follows' });
+    paragraphs.push({ kind: 'text', text: hope.sentence });
+  }
+  paragraphs.push({ kind: 'text', text: 'These are the moments I wanted to put in your hands.' });
+  paragraphs.push({ kind: 'text', text: 'From 2026' });
+  return { paragraphs, sources, contentVersion: r.contentVersion };
+}
+
+// Fixed composition for the frozen historical editions. Do not paraphrase.
+function composeLegacy(r: CapsuleRecord): Composed {
   const paragraphs: LetterParagraph[] = [
     { kind: 'text', text: 'Dear reader in 2126,' },
     {
@@ -70,19 +157,15 @@ export function compose(r: CapsuleRecord): Composed {
     { kind: 'heading', text: 'What we witnessed' },
   ];
   const seen = new Set<string>();
-  const sources: Source[] = [];
+  const sources: LetterSource[] = [];
   for (const id of r.eventIds) {
-    const fragment = fragments.find((f) => f.eventId === id);
-    if (!fragment) continue;
-    paragraphs.push({ kind: 'text', text: fragment.text });
-    for (const cid of fragment.claimIds) {
-      const claim = claimById.get(cid);
-      if (!claim) continue;
-      for (const sid of claim.sourceIds) {
-        if (seen.has(sid)) continue;
-        const source = sourceById.get(sid);
-        if (!source) continue;
-        seen.add(sid);
+    if (!Object.hasOwn(legacyMoments, id)) continue;
+    const frozen = legacyMoments[id];
+    if (!frozen) continue;
+    paragraphs.push({ kind: 'text', text: frozen.text });
+    for (const source of frozen.sources) {
+      if (!seen.has(source.id)) {
+        seen.add(source.id);
         sources.push(source);
       }
     }
@@ -110,6 +193,11 @@ export function compose(r: CapsuleRecord): Composed {
   });
   paragraphs.push({ kind: 'text', text: 'From 2026' });
   return { paragraphs, sources, contentVersion: r.contentVersion };
+}
+
+export function compose(r: CapsuleRecord, personalLine = ''): Composed {
+  if (r.contentVersion === CURRENT_CAPSULE_VERSION) return composeV3(r, personalLine);
+  return composeLegacy(r);
 }
 
 // Identical on any host: no origin or URL is appended.
