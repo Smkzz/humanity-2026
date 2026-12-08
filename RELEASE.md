@@ -1,4 +1,16 @@
-# Release record — A letter to 2126, 8 December 2026
+# Release record — 8 December 2026
+
+## Final competition cut
+
+[Live application][site] · [Trailer and transcript](https://smkzz.github.io/humanity-2026/trailer.html) · [Direct MP4](https://smkzz.github.io/humanity-2026/trailer.mp4) · [Submission still](https://smkzz.github.io/humanity-2026/trailer-still.jpg)
+
+- **Deployed:** [`0054653`](https://github.com/Smkzz/humanity-2026/commit/005465320ba5aa252b846d83df23e0e87fcdd9aa), [successful Pages run `48052311748`](https://github.com/Smkzz/humanity-2026/actions/runs/48052311748). The 80.88-second [original walkthrough][player] remains unchanged on its prior URLs.
+- **Verified:** production build and 36 Playwright tests. On the public subpath, fresh Edge and Windows WebKit with iPhone viewport/touch settings passed navigation, atlas/evidence history, swaps, v1–v3 exact fixture hashes, portrait PNG parity, local import, and playback/seek. Separate local Chrome and Windows WebKit desktop and mobile-emulated runs passed. Firefox's test process crashed before loading a page; no physical phones or native Safari were tested.
+- **Media:** the public 85.8-second 1080p MP4, transcript/captions, artwork, and fallback matched the checked-in files. A public MP4 range request returned `206`. The opening requested five same-origin responses, 371,085 decoded bytes (606 more than baseline); it did not request the trailer.
+- **Rollback:** if no newer application changes have landed, revert `0054653` on `main` and redeploy via Pages. That restores the preceding app and unchanged [original walkthrough][player] with v1–v3 support; the new `/trailer.*` URLs and still will be removed. Update the submission links if rolling back. No force push or history rewrite is necessary.
+- **Handoff:** the [457-character writeup and model declaration](SUBMISSION.md) are ready. [Final creative review, eligibility and hashes](FINAL.md) are on record. No entry, organizer contact, or votes were made.
+
+## Previous release — A letter to 2126
 
 | Status | Evidence |
 | --- | --- |
